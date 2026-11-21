@@ -199,7 +199,7 @@ def gift_orders(request):
     orders = (
         GiftOrder.objects
         .select_related("user")
-        .prefetch_related("images")
+        .prefetch_related("images", "receipts")
     )
     if status_filter in {"pending", "processing", "completed"}:
         orders = orders.filter(status=status_filter)
@@ -270,6 +270,55 @@ def gift_order_update(request, pk):
             messages.success(request, f"Order {order.order_id} is now Completed.")
         else:
             messages.warning(request, f"Order {order.order_id} is already Completed.")
+
+    elif action == "add_receipts":
+        from gifts.models import GiftOrderReceipt
+        from gifts.services import ALLOWED_IMAGE_TYPES, MAX_GIFT_IMAGE_SIZE
+
+        files = [f for f in request.FILES.getlist("receipt_images") if f]
+        if not files:
+            messages.error(request, "Choose at least one receipt image to upload.")
+        elif len(files) > 5:
+            messages.error(request, "You can upload at most 5 receipts at a time.")
+        else:
+            existing = order.receipts.count()
+            if existing + len(files) > 10:
+                messages.error(
+                    request,
+                    f"Order {order.order_id} already has {existing} receipt(s) - "
+                    f"10 per order is the limit.",
+                )
+            else:
+                problems = []
+                for f in files:
+                    ctype = (getattr(f, "content_type", "") or "").lower()
+                    if ctype and ctype not in ALLOWED_IMAGE_TYPES:
+                        problems.append(f"{f.name} is not a JPG, PNG, WEBP or GIF image.")
+                    elif f.size > MAX_GIFT_IMAGE_SIZE:
+                        problems.append(f"{f.name} is larger than 10 MB.")
+                if problems:
+                    for problem in problems:
+                        messages.error(request, problem)
+                else:
+                    for f in files:
+                        GiftOrderReceipt.objects.create(order=order, image=f)
+                    messages.success(
+                        request,
+                        f"{len(files)} receipt(s) added to order {order.order_id} - "
+                        f"the customer can now see them.",
+                    )
+
+    elif action == "delete_receipt":
+        receipt = order.receipts.filter(pk=request.POST.get("receipt_id")).first()
+        if receipt is None:
+            messages.error(request, "That receipt was not found on this order.")
+        else:
+            try:
+                receipt.image.delete(save=False)
+            except Exception:
+                pass
+            receipt.delete()
+            messages.success(request, f"Receipt removed from order {order.order_id}.")
 
     else:
         messages.error(request, "Unknown action.")

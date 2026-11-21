@@ -152,6 +152,45 @@
                 photosWrap.classList.add("gf-hidden");
             }
 
+
+            // Receipts (uploaded by staff - hidden when the order has none)
+            var receiptsBox = document.getElementById("gfReceiptsBox");
+            var receiptList = document.getElementById("gfReceiptList");
+            receiptList.innerHTML = "";
+            if (data.receipts && data.receipts.length) {
+                receiptsBox.classList.remove("gf-hidden");
+                data.receipts.forEach(function (r, idx) {
+                    var item = document.createElement("div");
+                    item.className = "gf-receipt-item";
+
+                    // Tap the thumbnail to open the full receipt in a new tab
+                    // (base target="_blank" already handles that).
+                    var view = document.createElement("a");
+                    view.className = "gf-receipt-view";
+                    view.href = r.url;
+                    var im = document.createElement("img");
+                    im.src = r.url;
+                    im.alt = "Receipt " + (idx + 1);
+                    im.loading = "lazy";
+                    view.appendChild(im);
+
+                    var dl = document.createElement("a");
+                    dl.className = "gf-receipt-dl";
+                    dl.href = r.download;
+                    dl.title = "Download receipt";
+                    dl.setAttribute("aria-label", "Download receipt " + (idx + 1));
+                    var dlIcon = document.createElement("i");
+                    dlIcon.className = "fa-solid fa-download";
+                    dl.appendChild(dlIcon);
+
+                    item.appendChild(view);
+                    item.appendChild(dl);
+                    receiptList.appendChild(item);
+                });
+            } else {
+                receiptsBox.classList.add("gf-hidden");
+            }
+
             openOverlay(modal);
         });
     });

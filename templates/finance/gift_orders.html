@@ -168,6 +168,36 @@
                 </div>
                 {% endif %}
 
+                <div class="go-photos go-receipts">
+                    <div class="go-photos-head">
+                        <span class="go-photos-label">Receipts ({{ order.receipts.count }}) &mdash; visible to the customer</span>
+                    </div>
+                    {% if order.receipts.all %}
+                    <div class="go-photos-row">
+                        {% for r in order.receipts.all %}
+                        <div class="go-receipt-item">
+                            <a href="{{ r.image.url }}" target="_blank" rel="noopener" title="Open receipt {{ forloop.counter }}">
+                                <img src="{{ r.image.url }}" alt="Receipt {{ forloop.counter }}" loading="lazy">
+                            </a>
+                            <form method="post" action="{% url 'finance_gift_order_update' order.pk %}" class="go-receipt-del"
+                                  onsubmit="return confirm('Remove this receipt? The customer will no longer see it.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="receipt_id" value="{{ r.pk }}">
+                                <button type="submit" name="action" value="delete_receipt" title="Remove this receipt" aria-label="Remove receipt">&times;</button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="go-receipts-empty">No receipts yet. The customer sees nothing about receipts until you upload one.</p>
+                    {% endif %}
+                    <form method="post" action="{% url 'finance_gift_order_update' order.pk %}" enctype="multipart/form-data" class="go-receipt-upload">
+                        {% csrf_token %}
+                        <input type="file" name="receipt_images" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+                        <button type="submit" name="action" value="add_receipts" class="btn-primary">Upload receipts</button>
+                    </form>
+                </div>
+
                 <form method="post" action="{% url 'finance_gift_order_update' order.pk %}" class="go-actions-form">
                     {% csrf_token %}
 

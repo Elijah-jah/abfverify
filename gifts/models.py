@@ -175,3 +175,26 @@ class GiftOrderImage(models.Model):
 
     def __str__(self):
         return f"Photo {self.pk} for order {self.order_id}"
+
+class GiftOrderReceipt(models.Model):
+    """A receipt image staff uploaded for a gift order.
+
+    Receipts are uploaded on Finance -> Gift Orders (or the Django admin)
+    and are shown to the customer on My Gift Orders, under Tracking.
+    """
+
+    order = models.ForeignKey(
+        GiftOrder,
+        on_delete=models.CASCADE,
+        related_name="receipts",
+    )
+    image = models.ImageField(upload_to="gifts/receipts/%Y/%m/", max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        verbose_name = "Order receipt"
+        verbose_name_plural = "Order receipts"
+
+    def __str__(self):
+        return f"Receipt {self.pk} for order {self.order_id}"

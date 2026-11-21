@@ -8,7 +8,7 @@
 {% block section_title %}My Gift Orders{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/gifts.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/gifts.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
@@ -56,7 +56,8 @@
                     "size_info": "{{ order.size_info|escapejs }}",
                     "note": "{{ order.note|escapejs }}",
                     "tracking_link": "{{ order.tracking_link|escapejs }}",
-                    "images": [{% for img in order.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+                    "images": [{% for img in order.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+                    "receipts": [{% for r in order.receipts.all %}{"url": "{{ r.image.url }}", "download": "{% url 'gift_receipt_download' r.pk %}"}{% if not forloop.last %},{% endif %}{% endfor %}]
                 }'>
             <span class="gf-order-num">Order {{ forloop.revcounter }}</span>
 
@@ -147,6 +148,15 @@
             </p>
         </div>
 
+        <!-- RECEIPTS (uploaded by staff - hidden when the order has none) -->
+        <div class="gf-tracking gf-receipts gf-hidden" id="gfReceiptsBox">
+            <div class="gf-tracking-label">
+                <i class="fa-solid fa-receipt"></i>
+                Receipt
+            </div>
+            <div class="gf-receipt-list" id="gfReceiptList"></div>
+        </div>
+
         <div class="gf-detail-grid">
             <div class="gf-detail">
                 <span>Sender's Name</span>
@@ -210,5 +220,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/gift_orders.js' %}?v=2"></script>
+<script src="{% static 'js/gift_orders.js' %}?v=3"></script>
 {% endblock %}

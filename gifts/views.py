@@ -62,8 +62,56 @@ def gift_order_create(request, group_id):
 def my_gift_orders(request):
     orders = (
         GiftOrder.objects.filter(user=request.user)
-        .prefetch_related("images")
+        .prefetch_related("images", "receipts")
     )
     return render(request, "panel/my_gift_orders.html", {
         "orders": orders,
     })
+
+@login_required
+def gift_receipt_download(request, pk):
+    """Serve one receipt image as a download (attachment).
+
+    Only the customer who placed the order (or staff) may download it.
+    Works with local storage and with remote storage such as Cloudinary.
+    """
+    import os
+
+    import requests
+    from django.http import Http404, HttpResponse
+    from django.shortcuts import get_object_or_404
+
+    from .models import GiftOrderReceipt
+
+    receipt = get_object_or_404(
+        GiftOrderReceipt.objects.select_related("order"), pk=pk
+    )
+    if not (request.user.is_staff or receipt.order.user_id == request.user.id):
+        raise Http404
+
+    data = None
+    content_type = "application/octet-stream"
+    # Local storage first (dev / disk setups).
+    try:
+        receipt.image.open("rb")
+        data = receipt.image.read()
+        receipt.image.close()
+    except Exception:
+        data = None
+    # Remote storage fallback (e.g. Cloudinary): fetch the public URL.
+    if data is None:
+        try:
+            resp = requests.get(receipt.image.url, timeout=30)
+            if resp.status_code == 200:
+                data = resp.content
+                content_type = resp.headers.get("Content-Type", content_type)
+        except Exception:
+            data = None
+    if data is None:
+        raise Http404
+
+    ext = os.path.splitext(receipt.image.name)[1] or ".jpg"
+    filename = f"receipt-{receipt.order.order_id}-{receipt.pk}{ext}"
+    response = HttpResponse(data, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import GiftCategory, GiftGroup, GiftOrder, GiftOrderImage
+from .models import GiftCategory, GiftGroup, GiftOrder, GiftOrderImage, GiftOrderReceipt
 
 
 @admin.register(GiftCategory)
@@ -60,6 +60,26 @@ class GiftOrderImageInline(admin.TabularInline):
         return False
 
 
+class GiftOrderReceiptInline(admin.TabularInline):
+    """Receipts uploaded for the customer - visible on the customer's page."""
+
+    model = GiftOrderReceipt
+    extra = 1
+    fields = ("image_preview", "image", "uploaded_at")
+    readonly_fields = ("image_preview", "uploaded_at")
+
+    @admin.display(description="Preview")
+    def image_preview(self, obj):
+        if obj.pk and obj.image:
+            return format_html(
+                '<a href="{0}" target="_blank" rel="noopener">'
+                '<img src="{0}" style="width:64px;height:64px;object-fit:cover;'
+                'border-radius:8px;border:1px solid #1c2942;"></a>',
+                obj.image.url,
+            )
+        return "\u2014"
+
+
 @admin.register(GiftOrder)
 class GiftOrderAdmin(admin.ModelAdmin):
     list_display = (
@@ -67,7 +87,7 @@ class GiftOrderAdmin(admin.ModelAdmin):
         "size_info", "receiver_name", "status", "created_at",
     )
     list_select_related = ("user",)
-    inlines = (GiftOrderImageInline,)
+    inlines = (GiftOrderImageInline, GiftOrderReceiptInline)
     list_filter = ("status", "category_name", "created_at")
     list_editable = ("status",)
     search_fields = (
