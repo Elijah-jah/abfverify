@@ -759,3 +759,8 @@ body.light{
 [hidden]{
     display: none !important;
 }
+/* Stop phones from zooming the page when the search box is tapped.
+   Mobile browsers auto-zoom any input whose text is under 16px. */
+@media (max-width: 768px) {
+    .logs-search-wrap input { font-size: 16px; }
+}
