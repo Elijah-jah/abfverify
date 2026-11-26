@@ -8,7 +8,7 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=6">
 
 <div class="orders-page">
 
@@ -62,8 +62,12 @@
                 <i class="fa-solid fa-rocket"></i>
             </div>
             {% else %}
-            <div class="mp-type-icon mp-type-icon--log" aria-hidden="true">
+            <div class="mp-type-icon mp-type-icon--log{% if o.image_url %} mp-type-icon--has-image{% endif %}" aria-hidden="true">
+                {% if o.image_url %}
+                <img class="mp-type-image" src="{{ o.image_url }}" alt="" loading="lazy">
+                {% else %}
                 <i class="fa-solid fa-key"></i>
+                {% endif %}
             </div>
             {% endif %}
 
@@ -265,6 +269,18 @@
 
             mpNone.hidden = visible !== 0;
         });
+    });
+
+    /* ---------- LOG LIST IMAGES ---------- */
+    document.querySelectorAll(".mp-type-image").forEach(function (image) {
+        var showFallback = function () {
+            var wrap = image.closest(".mp-type-icon");
+            if (!wrap) return;
+            wrap.classList.remove("mp-type-icon--has-image");
+            wrap.innerHTML = '<i class="fa-solid fa-key"></i>';
+        };
+        image.addEventListener("error", showFallback);
+        if (image.complete && image.naturalWidth === 0) showFallback();
     });
 
     /* ---------- TOAST ---------- */
