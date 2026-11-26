@@ -8,188 +8,229 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=3">
 
-<!-- PAGE HEAD -->
-<div class="mp-head">
-    <h2 class="page-heading">My Orders</h2>
-    <p class="page-sub">Every number, log and boost you've bought &mdash; full history, no surprises.</p>
-</div>
+<div class="orders-page">
 
-<!-- TABS -->
-<div class="mp-tabs" id="mpTabs">
-    <button class="mp-tab active" data-type="all">All</button>
-    <button class="mp-tab" data-type="number">Numbers</button>
-    <button class="mp-tab" data-type="log">Logs</button>
-    <button class="mp-tab" data-type="boost">Boosts</button>
-</div>
+    <!-- PAGE HEAD -->
+    <div class="mp-head">
+        <div>
+            <p class="mp-eyebrow">Order history</p>
+            <h2 class="page-heading">My Orders</h2>
+            <p class="page-sub">Every number, log and boost you&apos;ve bought &mdash; full history, no surprises.</p>
+        </div>
+    </div>
 
-<!-- LIST -->
-<div class="app-card">
-    {% for o in orders %}
-    <div class="mp-row mp-clickable" data-type="{{ o.type }}"
-         data-name="{{ o.name }}"
-         data-price="{{ o.price }}"
-         data-date="{{ o.created_at|date:'M j, Y · H:i' }}"
-         data-status="{{ o.status }}"
-         data-order-id="{{ o.order_id|default:'' }}"
-         data-format="{{ o.format_string|default:o.uid }}"
-         data-format-label="{{ o.format_labels|default:'UID | PASSWORD | EMAIL PASSWORD | 2FA | RECOVERY EMAIL' }}"
-         data-desc="{{ o.description|default:'' }}"
-         data-detail="{{ o.detail|default:'' }}"
-         data-otp="{{ o.otp|default:'' }}">
+    <!-- TABS -->
+    <div class="mp-tabs" id="mpTabs" role="tablist" aria-label="Filter orders">
+        <button class="mp-tab active" type="button" data-type="all" role="tab" aria-selected="true">All</button>
+        <button class="mp-tab" type="button" data-type="number" role="tab" aria-selected="false">Numbers</button>
+        <button class="mp-tab" type="button" data-type="log" role="tab" aria-selected="false">Logs</button>
+        <button class="mp-tab" type="button" data-type="boost" role="tab" aria-selected="false">Boosts</button>
+    </div>
 
-        <div class="mp-info">
-            <!-- NAME -->
-            <p class="mp-name">{{ o.name }}</p>
+    <!-- LIST -->
+    <div class="app-card orders-card">
+        {% for o in orders %}
+        <div class="mp-row mp-clickable mp-row--{{ o.type }}"
+             role="button"
+             tabindex="0"
+             aria-haspopup="dialog"
+             data-type="{{ o.type }}"
+             data-name="{{ o.name }}"
+             data-price="{{ o.price }}"
+             data-date="{{ o.created_at|date:'M j, Y · H:i' }}"
+             data-status="{{ o.status }}"
+             data-order-id="{{ o.order_id|default:'' }}"
+             data-image="{{ o.image_url|default:o.product_image|default:'' }}"
+             data-format="{{ o.format_string|default:o.uid }}"
+             data-format-label="{{ o.format_labels|default:'UID | PASSWORD | EMAIL PASSWORD | 2FA | RECOVERY EMAIL' }}"
+             data-desc="{{ o.description|default:'' }}"
+             data-detail="{{ o.detail|default:'' }}"
+             data-otp="{{ o.otp|default:'' }}">
 
             {% if o.type == 'number' %}
-                <!-- NUMBER purchase: number + OTP -->
-                <p class="mp-detail">
-                    {% if o.detail %}
-                        {{ o.detail }}
-                        <button class="mp-copy" data-copy="{{ o.detail|cut:' ' }}" title="Copy number">
-                            <i class="bi bi-clipboard"></i>
-                        </button>
-                    {% else %}
-                        &mdash;
-                    {% endif %}
-                </p>
-                <p class="mp-otp">
-                    OTP:
-                    {% if o.otp %}
-                        <strong>{{ o.otp }}</strong>
-                        <button class="mp-copy" data-copy="{{ o.otp }}" title="Copy OTP">
-                            <i class="bi bi-clipboard"></i>
-                        </button>
-                    {% else %}
-                        <strong class="mp-otp-none">-- --</strong>
-                    {% endif %}
-                </p>
+            <div class="mp-type-icon mp-type-icon--number" aria-hidden="true">
+                <i class="bi bi-telephone-fill"></i>
+            </div>
             {% elif o.type == 'boost' %}
-                <!-- BOOST order: link + units -->
-                <p class="mp-detail">
-                    {% if o.detail %}
-                        {{ o.detail|truncatechars:45 }}
-                        <button class="mp-copy" data-copy="{{ o.detail }}" title="Copy link">
+            <div class="mp-type-icon mp-type-icon--boost" aria-hidden="true">
+                <i class="bi bi-rocket-takeoff-fill"></i>
+            </div>
+            {% else %}
+            <div class="mp-type-icon mp-type-icon--log" aria-hidden="true">
+                <i class="bi bi-key-fill"></i>
+            </div>
+            {% endif %}
+
+            <div class="mp-info">
+                <!-- NAME -->
+                <p class="mp-name">{{ o.name }}</p>
+
+                {% if o.type == 'number' %}
+                    <!-- NUMBER purchase: number + OTP -->
+                    <p class="mp-detail mp-number-line">
+                        {% if o.detail %}
+                            <span>{{ o.detail }}</span>
+                            <button class="mp-copy" type="button" data-copy="{{ o.detail|cut:' ' }}" title="Copy number" aria-label="Copy phone number">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        {% else %}
+                            <span>&mdash;</span>
+                        {% endif %}
+                    </p>
+                    <p class="mp-otp">
+                        <span class="mp-otp-label">OTP</span>
+                        {% if o.otp %}
+                            <strong>{{ o.otp }}</strong>
+                            <button class="mp-copy" type="button" data-copy="{{ o.otp }}" title="Copy OTP" aria-label="Copy OTP">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        {% else %}
+                            <strong class="mp-otp-none">-- --</strong>
+                        {% endif %}
+                    </p>
+                {% elif o.type == 'boost' %}
+                    <!-- BOOST order: link + units -->
+                    <p class="mp-detail mp-boost-line">
+                        {% if o.detail %}
+                            <span>{{ o.detail|truncatechars:45 }}</span>
+                            <button class="mp-copy" type="button" data-copy="{{ o.detail }}" title="Copy link" aria-label="Copy boosted link">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        {% else %}
+                            <span>&mdash;</span>
+                        {% endif %}
+                    </p>
+                    {% if o.description %}
+                    <p class="mp-otp mp-boost-units"><strong>{{ o.description }}</strong></p>
+                    {% endif %}
+                    <span class="mp-tap">View details <i class="bi bi-chevron-right"></i></span>
+                {% else %}
+                    <!-- LOG purchase: order ID + login details -->
+                    <div class="mp-logline">
+                        {% if o.order_id %}
+                        <span class="mp-order">{{ o.order_id }}</span>
+                        {% endif %}
+                        <span class="mp-format">{% if o.format_string %}{{ o.format_string|truncatechars:52 }}{% else %}&mdash;{% endif %}</span>
+                        {% if o.format_string %}
+                        <button class="mp-copy" type="button" data-copy="{{ o.format_string }}" title="Copy login" aria-label="Copy login details">
                             <i class="bi bi-clipboard"></i>
                         </button>
-                    {% else %}
-                        &mdash;
-                    {% endif %}
-                </p>
-                {% if o.description %}
-                <p class="mp-otp"><strong>{{ o.description }}</strong></p>
+                        {% endif %}
+                    </div>
+                    <span class="mp-tap">View details <i class="bi bi-chevron-right"></i></span>
                 {% endif %}
-                <span class="mp-tap">Tap for details <i class="bi bi-chevron-right"></i></span>
-            {% else %}
-                <!-- LOG purchase: email + password only -->
-                <div class="mp-logline">
-                    {% if o.order_id %}
-                    <span class="mp-order">{{ o.order_id }}</span>
-                    {% endif %}
-                    <span class="mp-format">{% if o.format_string %}{{ o.format_string|truncatechars:52 }}{% else %}&mdash;{% endif %}</span>
-                    {% if o.format_string %}
-                    <button class="mp-copy" data-copy="{{ o.format_string }}" title="Copy login">
-                        <i class="bi bi-clipboard"></i>
-                    </button>
-                    {% endif %}
+
+                <p class="mp-date">{{ o.created_at|date:"M j, Y · H:i" }}</p>
+            </div>
+
+            <div class="mp-side">
+                <p class="mp-price">&#8358;{{ o.price|floatformat:2|intcomma }}</p>
+                {% if o.status == 'completed' %}
+                    <span class="mp-badge mp-done">Completed</span>
+                {% elif o.status == 'pending' or o.status == 'waiting' %}
+                    <span class="mp-badge mp-pending">{% if o.status == 'waiting' %}Waiting{% else %}Pending{% endif %}</span>
+                {% elif o.status == 'processing' or o.status == 'in progress' %}
+                    <span class="mp-badge mp-processing">{{ o.status|title }}</span>
+                {% elif o.status == 'partial' %}
+                    <span class="mp-badge mp-partial">Partial</span>
+                {% elif o.status == 'canceled' %}
+                    <span class="mp-badge mp-canceled">Canceled</span>
+                {% elif o.status == 'expired' %}
+                    <span class="mp-badge mp-expired">Expired</span>
+                {% elif o.status == 'cancelled' %}
+                    <span class="mp-badge mp-failed">Cancelled</span>
+                {% else %}
+                    <span class="mp-badge mp-failed">Failed</span>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="mp-empty">
+            <div class="mp-empty-icon" aria-hidden="true"><i class="bi bi-bag"></i></div>
+            <h3>No orders yet</h3>
+            <p>Your purchased numbers, logs and boosts will appear here.</p>
+            <div class="mp-empty-btns">
+                <a href="{% url 'order_page' %}" class="mp-btn">Get a number</a>
+                <a href="{% url 'buy_logs' %}" class="mp-btn mp-btn-outline">Buy logs</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="mp-none" id="mpNone" hidden>Nothing here for this filter.</p>
+
+    <!-- ================= ORDER DETAILS CARD ================= -->
+    <div class="mp-overlay" id="mpModal" hidden>
+        <div class="mp-modal" id="mpmCard" role="dialog" aria-modal="true" aria-labelledby="mpmTitle">
+
+            <button type="button" class="mpm-close" id="mpmClose" aria-label="Close order details">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+            <div class="mpm-visual" id="mpmVisual" aria-hidden="true">
+                <img class="mpm-image" id="mpmImage" alt="" hidden>
+                <span class="mpm-icon" id="mpmIcon"><i class="bi bi-telephone-fill"></i></span>
+            </div>
+
+            <h5 class="mpm-title" id="mpmTitle"></h5>
+            <span class="mpm-order" id="mpmOrder" hidden></span>
+            <p class="mpm-desc" id="mpmDesc" hidden></p>
+
+            <!-- Format pill: logs only -->
+            <div class="mpm-format" id="mpmFormatWrap" hidden>
+                <span class="mpm-format-label">Format</span>
+                <span class="mpm-format-val" id="mpmFormatLabel"></span>
+            </div>
+
+            <!-- Combined line: login details, phone number or boost link -->
+            <p class="mpm-box-label" id="mpmBoxLabel">Details</p>
+            <div class="mpm-box" id="mpmBox">
+                <span class="mpm-box-icon" id="mpmBoxIcon" aria-hidden="true"><i class="bi bi-telephone-fill"></i></span>
+                <span class="mpm-box-text" id="mpmText"></span>
+                <button type="button" class="mpm-copy" id="mpmCopy">
+                    <i class="bi bi-clipboard"></i><span>Copy</span>
+                </button>
+            </div>
+
+            <!-- OTP: numbers only -->
+            <div class="mpm-otp" id="mpmOtpRow" hidden>
+                <span class="mpm-otp-icon" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></span>
+                <span class="mpm-otp-label">OTP</span>
+                <strong id="mpmOtp"></strong>
+                <button type="button" class="mpm-copy mpm-copy-sm" id="mpmOtpCopy" aria-label="Copy OTP">
+                    <i class="bi bi-clipboard"></i>
+                </button>
+            </div>
+
+            <!-- Meta: price, date, status -->
+            <div class="mpm-meta">
+                <div class="mpm-meta-item">
+                    <em>Price</em>
+                    <span id="mpmPrice"></span>
                 </div>
-                <span class="mp-tap">Tap for details <i class="bi bi-chevron-right"></i></span>
-            {% endif %}
-
-            <p class="mp-date">{{ o.created_at|date:"M j, Y · H:i" }}</p>
-        </div>
-
-        <div class="mp-side">
-            <p class="mp-price">&#8358;{{ o.price|floatformat:2|intcomma }}</p>
-            {% if o.status == 'completed' %}
-                <span class="mp-badge mp-done">Completed</span>
-            {% elif o.status == 'pending' or o.status == 'waiting' %}
-                <span class="mp-badge mp-pending">{% if o.status == 'waiting' %}Waiting{% else %}Pending{% endif %}</span>
-            {% elif o.status == 'processing' or o.status == 'in progress' %}
-                <span class="mp-badge mp-processing">{{ o.status|title }}</span>
-            {% elif o.status == 'partial' %}
-                <span class="mp-badge mp-partial">Partial</span>
-            {% elif o.status == 'canceled' %}
-                <span class="mp-badge mp-canceled">Canceled</span>
-            {% elif o.status == 'expired' %}
-                <span class="mp-badge mp-expired">Expired &middot; &#8358;0</span>
-            {% elif o.status == 'cancelled' %}
-                <span class="mp-badge mp-failed">Cancelled</span>
-            {% else %}
-                <span class="mp-badge mp-failed">Failed</span>
-            {% endif %}
-        </div>
-    </div>
-    {% empty %}
-    <div class="mp-empty">
-        <i class="bi bi-bag"></i>
-        <p>No orders yet.</p>
-        <div class="mp-empty-btns">
-            <a href="{% url 'order_page' %}" class="mp-btn">Get a number</a>
-            <a href="{% url 'buy_logs' %}" class="mp-btn mp-btn-outline">Buy logs</a>
-        </div>
-    </div>
-    {% endfor %}
-</div>
-
-<p class="mp-none" id="mpNone" hidden>Nothing here for this filter.</p>
-
-<!-- ================= ORDER DETAILS CARD ================= -->
-<div class="mp-overlay" id="mpModal" hidden>
-    <div class="mp-modal" role="dialog" aria-modal="true">
-
-        <h5 class="mpm-title" id="mpmTitle"></h5>
-        <span class="mpm-order" id="mpmOrder" hidden></span>
-        <p class="mpm-desc" id="mpmDesc" hidden></p>
-
-        <!-- format pill (logs only) -->
-        <div class="mpm-format" id="mpmFormatWrap" hidden>
-            <span class="mpm-format-label">Format</span>
-            <span class="mpm-format-val" id="mpmFormatLabel"></span>
-        </div>
-
-        <!-- combined line: login info, phone number or boost link -->
-        <p class="mpm-box-label" id="mpmBoxLabel">Details</p>
-        <div class="mpm-box" id="mpmBox">
-            <span class="mpm-box-text" id="mpmText"></span>
-            <button type="button" class="mpm-copy" id="mpmCopy">
-                <i class="bi bi-clipboard"></i><span>Copy</span>
-            </button>
-        </div>
-
-        <!-- OTP (numbers only) -->
-        <div class="mpm-otp" id="mpmOtpRow" hidden>
-            <span class="mpm-otp-label">OTP</span>
-            <strong id="mpmOtp"></strong>
-            <button type="button" class="mpm-copy mpm-copy-sm" id="mpmOtpCopy">
-                <i class="bi bi-clipboard"></i>
-            </button>
-        </div>
-
-        <!-- meta: price, date, status -->
-        <div class="mpm-meta">
-            <div class="mpm-meta-item">
-                <em>Price</em>
-                <span id="mpmPrice"></span>
+                <div class="mpm-meta-item">
+                    <em>Date</em>
+                    <span id="mpmDate"></span>
+                </div>
+                <div class="mpm-meta-item mpm-meta-status">
+                    <em>Status</em>
+                    <span class="mp-badge" id="mpmStatus"></span>
+                </div>
             </div>
-            <div class="mpm-meta-item">
-                <em>Date</em>
-                <span id="mpmDate"></span>
-            </div>
-            <span class="mp-badge" id="mpmStatus"></span>
+
+            <button type="button" class="mpm-done" id="mpmDone">
+                <i class="bi bi-check2"></i> Done
+            </button>
+
         </div>
-
-        <button type="button" class="mpm-done" id="mpmDone">
-            <i class="bi bi-check2"></i> Done
-        </button>
-
     </div>
-</div>
 
-<!-- TOAST -->
-<div class="mp-toast" id="mpToast" hidden>Copied!</div>
+    <!-- TOAST -->
+    <div class="mp-toast" id="mpToast" hidden>Copied!</div>
+
+</div>
 
 <script>
 (function () {
@@ -202,8 +243,12 @@
 
     tabs.forEach(function (tab) {
         tab.addEventListener("click", function () {
-            tabs.forEach(function (t) { t.classList.remove("active"); });
+            tabs.forEach(function (t) {
+                t.classList.remove("active");
+                t.setAttribute("aria-selected", "false");
+            });
             tab.classList.add("active");
+            tab.setAttribute("aria-selected", "true");
 
             var type = tab.getAttribute("data-type");
             var visible = 0;
@@ -231,7 +276,8 @@
 
     /* ---------- COPY ---------- */
     function doCopy(text, btn) {
-        if (!text) return;
+        if (!text || text === "\u2014") return;
+
         var done = function () {
             showToast("Copied to clipboard");
             if (btn) {
@@ -243,21 +289,28 @@
                 }
             }
         };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
-        } else {
-            fallback();
-        }
-        function fallback() {
+
+        var fallback = function () {
             var ta = document.createElement("textarea");
             ta.value = text;
+            ta.setAttribute("readonly", "");
             ta.style.position = "fixed";
             ta.style.opacity = "0";
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand("copy"); done(); }
-            catch (e) { showToast("Copy failed"); }
+            try {
+                document.execCommand("copy");
+                done();
+            } catch (e) {
+                showToast("Copy failed");
+            }
             document.body.removeChild(ta);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+            fallback();
         }
     }
 
@@ -270,12 +323,16 @@
 
     /* ---------- MODAL ---------- */
     var modal = document.getElementById("mpModal");
+    var modalCard = document.getElementById("mpmCard");
+    var mpmImage = document.getElementById("mpmImage");
+    var mpmIcon = document.getElementById("mpmIcon");
     var mpmTitle = document.getElementById("mpmTitle");
     var mpmOrder = document.getElementById("mpmOrder");
     var mpmDesc = document.getElementById("mpmDesc");
     var mpmFormatWrap = document.getElementById("mpmFormatWrap");
     var mpmFormatLabel = document.getElementById("mpmFormatLabel");
     var mpmBoxLabel = document.getElementById("mpmBoxLabel");
+    var mpmBoxIcon = document.getElementById("mpmBoxIcon");
     var mpmText = document.getElementById("mpmText");
     var mpmOtpRow = document.getElementById("mpmOtpRow");
     var mpmOtp = document.getElementById("mpmOtp");
@@ -284,31 +341,90 @@
     var mpmStatus = document.getElementById("mpmStatus");
 
     var STATUS_MAP = {
-        completed:   ["mp-done", "Completed"],
-        waiting:     ["mp-pending", "Waiting"],
-        pending:     ["mp-pending", "Pending"],
-        processing:  ["mp-processing", "Processing"],
-        "in progress": ["mp-processing", "In Progress"],
-        partial:     ["mp-partial", "Partial"],
-        canceled:    ["mp-canceled", "Canceled"],
-        expired:     ["mp-expired", "Expired"],
-        cancelled:   ["mp-failed", "Cancelled"],
-        failed:      ["mp-failed", "Failed"]
+        completed:       ["mp-done", "Completed"],
+        waiting:         ["mp-pending", "Waiting"],
+        pending:         ["mp-pending", "Pending"],
+        processing:      ["mp-processing", "Processing"],
+        "in progress":   ["mp-processing", "In Progress"],
+        partial:         ["mp-partial", "Partial"],
+        canceled:        ["mp-canceled", "Canceled"],
+        expired:         ["mp-expired", "Expired"],
+        cancelled:       ["mp-failed", "Cancelled"],
+        failed:          ["mp-failed", "Failed"]
     };
+
+    var TYPE_ICON = {
+        number: "bi-telephone-fill",
+        log: "bi-key-fill",
+        boost: "bi-rocket-takeoff-fill"
+    };
+
+    var BOX_LABEL = {
+        number: "Phone Number",
+        log: "Login Details",
+        boost: "Boosted Link"
+    };
+
+    var BOX_ICON = {
+        number: "bi-telephone-fill",
+        log: "bi-key-fill",
+        boost: "bi-link-45deg"
+    };
+
+    function setIcon(el, className) {
+        el.innerHTML = '<i class="bi ' + className + '"></i>';
+    }
+
+    function formatNaira(value) {
+        var raw = String(value || "").replace(/,/g, "").trim();
+        var num = Number(raw);
+        if (!isFinite(num)) return "\u20A6" + (value || "0.00");
+        return "\u20A6" + num.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
 
     function openModal(row) {
         var d = function (k) { return row.getAttribute("data-" + k) || ""; };
         var type = d("type");
+        if (["number", "log", "boost"].indexOf(type) === -1) type = "log";
 
-        mpmTitle.textContent = d("name");
+        modalCard.className = "mp-modal mp-modal--" + type;
 
-        if (d("order-id")) { mpmOrder.textContent = d("order-id"); mpmOrder.hidden = false; }
-        else { mpmOrder.hidden = true; }
+        /* Logs use the product image when the backend provides image_url/product_image.
+           Numbers and boosts always use their type icons. */
+        var image = d("image");
+        if (type === "log" && image) {
+            mpmImage.src = image;
+            mpmImage.alt = d("name");
+            mpmImage.hidden = false;
+            mpmIcon.hidden = true;
+        } else {
+            mpmImage.removeAttribute("src");
+            mpmImage.alt = "";
+            mpmImage.hidden = true;
+            mpmIcon.hidden = false;
+            setIcon(mpmIcon, TYPE_ICON[type]);
+        }
 
-        if (d("desc")) { mpmDesc.textContent = d("desc"); mpmDesc.hidden = false; }
-        else { mpmDesc.hidden = true; }
+        mpmTitle.textContent = d("name") || "Order Details";
 
-        /* logs: show the format label pill; numbers and boosts: hide it */
+        if (d("order-id")) {
+            mpmOrder.textContent = d("order-id");
+            mpmOrder.hidden = false;
+        } else {
+            mpmOrder.hidden = true;
+        }
+
+        if (d("desc")) {
+            mpmDesc.textContent = d("desc");
+            mpmDesc.hidden = false;
+        } else {
+            mpmDesc.hidden = true;
+        }
+
+        /* Logs show the format pill; numbers and boosts hide it. */
         if (type === "log") {
             mpmFormatLabel.textContent = d("format-label") || "UID | PASSWORD | EMAIL PASSWORD | 2FA | RECOVERY EMAIL";
             mpmFormatWrap.hidden = false;
@@ -316,13 +432,13 @@
             mpmFormatWrap.hidden = true;
         }
 
-        mpmBoxLabel.textContent =
-            type === "number" ? "Phone Number" :
-            type === "boost"  ? "Boosted Link" :
-                                "Login Details";
-        mpmText.textContent = d("detail") || d("format") || "\u2014";
+        mpmBoxLabel.textContent = BOX_LABEL[type];
+        setIcon(mpmBoxIcon, BOX_ICON[type]);
+        mpmText.textContent = (type === "log")
+            ? (d("format") || d("detail") || "\u2014")
+            : (d("detail") || d("format") || "\u2014");
 
-        /* OTP row only exists for numbers */
+        /* OTP row only exists for number orders. */
         if (type === "number" && d("otp")) {
             mpmOtp.textContent = d("otp");
             mpmOtpRow.hidden = false;
@@ -330,8 +446,8 @@
             mpmOtpRow.hidden = true;
         }
 
-        mpmPrice.textContent = "\u20A6" + d("price");
-        mpmDate.textContent = d("date");
+        mpmPrice.textContent = formatNaira(d("price"));
+        mpmDate.textContent = d("date") || "\u2014";
 
         var st = STATUS_MAP[d("status")] || ["mp-failed", d("status") || "Unknown"];
         mpmStatus.className = "mp-badge " + st[0];
@@ -339,6 +455,7 @@
 
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("mpmClose").focus();
     }
 
     function closeModal() {
@@ -351,11 +468,23 @@
             if (e.target.closest(".mp-copy")) return;
             openModal(row);
         });
+
+        row.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            if (e.target.closest(".mp-copy")) return;
+            e.preventDefault();
+            openModal(row);
+        });
     });
 
     document.getElementById("mpmDone").addEventListener("click", closeModal);
-    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+    document.getElementById("mpmClose").addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
 
     document.getElementById("mpmCopy").addEventListener("click", function () {
         doCopy(mpmText.textContent, this);
