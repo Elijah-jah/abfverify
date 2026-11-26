@@ -7,90 +7,50 @@
 {% block section_title %}Boost Accounts{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/boost.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/boost.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
 <div class="boost-container">
 
     <!-- HEADER -->
-    <header class="boost-hero">
-        <div class="boost-hero-copy">
-            <span class="boost-kicker">
-                <span class="live-dot" aria-hidden="true"></span>
-                Instant delivery console
-            </span>
+    <header class="boost-head">
+        <div class="boost-head-text">
             <h2>Boost Social Accounts</h2>
-            <p class="boost-subtitle">
-                Followers, likes, views &amp; more — starts in minutes.
-            </p>
+            <p class="boost-subtitle">Followers, likes, views &amp; more — starts in minutes.</p>
         </div>
 
         <div class="boost-balance-pill" aria-label="Wallet balance">
-            <span class="balance-icon"><i class="fa-solid fa-wallet"></i></span>
-            <span class="balance-copy">
-                <small>Available balance</small>
-                <strong>₦{{ user_wallet.balance|floatformat:2|intcomma }}</strong>
-            </span>
+            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+            <span>₦{{ user_wallet.balance|floatformat:2|intcomma }}</span>
         </div>
     </header>
 
     <!-- NOTICE -->
-    <section class="boost-notice" id="boostNotice" aria-label="Boost ordering notice">
+    <div class="boost-notice">
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-        <p id="boostNoticeText">
+        <p>
             <strong>Don't make multiple orders to the same link.</strong>
-            Wait for the first to finish before starting another order. Boosts take some time
-            to reflect on your account — after ordering, stay calm, your order is processing
-            and will show up.
+            Wait for the first order to finish before starting another one.
         </p>
-        <button
-            type="button"
-            class="boost-notice-toggle"
-            id="boostNoticeToggle"
-            aria-expanded="true"
-            aria-controls="boostNoticeText">
-            <span>Hide</span>
-            <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
-        </button>
-    </section>
+    </div>
 
     <div class="boost-layout">
 
         <!-- ORDER FORM -->
-        <form method="POST" id="boostOrderForm" class="boost-card boost-order-card" novalidate>
+        <form method="POST" id="boostOrderForm" class="boost-card" novalidate>
             {% csrf_token %}
 
             <div class="boost-card-head">
-                <div>
-                    <span class="boost-eyebrow">Order setup</span>
-                    <h3>Create a new boost</h3>
-                </div>
-
-                <div class="boost-progress" aria-label="Order progress">
-                    <span class="progress-step" data-boost-step="platform">
-                        <span class="step-dot" aria-hidden="true"></span>
-                        Platform
-                    </span>
-                    <span class="progress-step" data-boost-step="details">
-                        <span class="step-dot" aria-hidden="true"></span>
-                        Details
-                    </span>
-                    <span class="progress-step" data-boost-step="review">
-                        <span class="step-dot" aria-hidden="true"></span>
-                        Review
-                    </span>
-                </div>
+                <h3>New boost order</h3>
+                <p>Select a service, paste your link, and enter the quantity.</p>
             </div>
 
             <div class="boost-form-grid">
                 <!-- CATEGORY -->
                 <div class="boost-group">
                     <label for="categorySelect">Category</label>
-                    <select
-                        class="boost-select"
-                        id="categorySelect"
-                        required>
+                    <select class="boost-select" id="categorySelect" required>
                         <option value="">Select Category</option>
                     </select>
                 </div>
@@ -98,11 +58,7 @@
                 <!-- SERVICE -->
                 <div class="boost-group">
                     <label for="serviceSelect">Service</label>
-                    <select
-                        class="boost-select"
-                        id="serviceSelect"
-                        name="service"
-                        required>
+                    <select class="boost-select" id="serviceSelect" name="service" required>
                         <option value="">Select Category First</option>
                     </select>
                 </div>
@@ -136,45 +92,24 @@
                 </div>
             </div>
 
-            <div class="boost-service-meta" id="serviceMeta" hidden>
-                <div>
-                    <span>Minimum</span>
-                    <strong id="metaMin">—</strong>
-                </div>
-                <div>
-                    <span>Maximum</span>
-                    <strong id="metaMax">—</strong>
-                </div>
-                <div>
-                    <span>Status</span>
-                    <strong><span class="meta-live-dot" aria-hidden="true"></span> Ready</strong>
-                </div>
-            </div>
-
-            <button
-                type="submit"
-                class="boost-button"
-                id="boostBtn">
+            <button type="submit" class="boost-button" id="boostBtn">
+                <i class="fa-solid fa-rocket" aria-hidden="true"></i>
                 <span>Place Order</span>
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </form>
 
-        <!-- SUMMARY + ACTIVITY -->
-        <aside class="boost-sidebar" aria-label="Order summary and recent activity">
-            <section class="boost-summary-card" aria-live="polite">
-                <div class="summary-label">
-                    <span><i class="fa-solid fa-tag" aria-hidden="true"></i> Total price</span>
-                    <small>Live estimate</small>
-                </div>
+        <!-- SUMMARY + RECENT ORDERS -->
+        <aside class="boost-sidebar" aria-label="Order summary and recent orders">
+            <section class="boost-price-box" aria-live="polite">
+                <span class="price-label">
+                    <i class="fa-solid fa-tag" aria-hidden="true"></i>
+                    Total Price
+                </span>
                 <h2 id="boostPrice">₦0.00</h2>
-                <p id="summaryService">Choose a category and service to see your order estimate.</p>
-                <div class="summary-meter" aria-hidden="true">
-                    <span id="summaryMeter"></span>
-                </div>
+                <p id="summaryService">Select a category and service to see the price.</p>
             </section>
 
-            <section class="sessions-wrap boost-activity" id="ordersWrap">
+            <section class="sessions-wrap" id="ordersWrap">
                 <div class="sessions-head">
                     <h3 class="sessions-title">
                         <span class="live-dot" aria-hidden="true"></span>
@@ -193,42 +128,20 @@
                         data-order-id="{{ o.id }}"
                         data-open="{% if o.status in 'Pending,Processing,In progress' %}1{% else %}0{% endif %}">
 
-                        <span class="boost-order-glyph" aria-hidden="true">
-                            <i class="fa-solid fa-arrow-trend-up"></i>
-                        </span>
-
                         <div class="boost-order-main">
                             <strong class="boost-order-service">{{ o.service.name }}</strong>
-                            <span class="boost-order-meta mono">
-                                {{ o.quantity }} units · {{ o.link|truncatechars:35 }}
-                            </span>
-                            <div class="boost-order-details" id="boost-order-details-{{ o.id }}" hidden>
-                                <span class="mono">Order #{{ o.id }}</span>
-                                <a href="{{ o.link }}" target="_blank" rel="noopener noreferrer">Open target link</a>
-                            </div>
+                            <span class="boost-order-meta mono">{{ o.quantity }} units · {{ o.link|truncatechars:35 }}</span>
                         </div>
 
                         <div class="boost-order-side">
                             <span class="boost-status boost-status--{{ o.status|slugify }}">{{ o.status }}</span>
                             <span class="boost-order-price mono">₦{{ o.price }}</span>
-                            <button
-                                type="button"
-                                class="boost-order-toggle"
-                                aria-expanded="false"
-                                aria-controls="boost-order-details-{{ o.id }}"
-                                aria-label="Show details for order {{ o.id }}">
-                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                            </button>
                         </div>
                     </article>
                     {% endfor %}
                 </div>
                 {% else %}
-                <div class="boost-empty-state" id="noOrders">
-                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                    <p>No boost orders yet.</p>
-                    <span>Your latest two orders will appear here.</span>
-                </div>
+                <p class="boost-empty" id="noOrders">No boost orders yet.</p>
                 {% endif %}
             </section>
         </aside>
@@ -256,19 +169,10 @@ function boostInit() {
     var qtyHint = document.getElementById("qtyHint");
     var linkInput = document.getElementById("boostLink");
     var priceEl = document.getElementById("boostPrice");
+    var summaryService = document.getElementById("summaryService");
     var form = document.getElementById("boostOrderForm");
     var btn = document.getElementById("boostBtn");
-    var notice = document.getElementById("boostNotice");
-    var noticeToggle = document.getElementById("boostNoticeToggle");
-    var summaryService = document.getElementById("summaryService");
-    var summaryMeter = document.getElementById("summaryMeter");
-    var serviceMeta = document.getElementById("serviceMeta");
-    var metaMin = document.getElementById("metaMin");
-    var metaMax = document.getElementById("metaMax");
     var ordersWrap = document.getElementById("ordersWrap");
-    var progressSteps = Array.prototype.slice.call(
-        document.querySelectorAll("[data-boost-step]")
-    );
 
     var categoryChoices = null;
     var serviceChoices = null;
@@ -279,48 +183,34 @@ function boostInit() {
             window.showToast(type, msg);
             return;
         }
+
         var wrap = document.querySelector(".boost-toast-wrap");
         if (!wrap) {
             wrap = document.createElement("div");
             wrap.className = "boost-toast-wrap";
             document.body.appendChild(wrap);
         }
-        var t = document.createElement("div");
-        t.className = "boost-toast" + (type === "success" ? " boost-toast--success" : "");
-        t.innerText = msg;
-        wrap.appendChild(t);
-        requestAnimationFrame(function () { t.classList.add("show"); });
+
+        var toast = document.createElement("div");
+        toast.className = "boost-toast" + (type === "success" ? " boost-toast--success" : "");
+        toast.innerText = msg;
+        wrap.appendChild(toast);
+        requestAnimationFrame(function () { toast.classList.add("show"); });
         setTimeout(function () {
-            t.classList.remove("show");
-            setTimeout(function () { t.remove(); }, 300);
+            toast.classList.remove("show");
+            setTimeout(function () { toast.remove(); }, 240);
         }, 4000);
-    }
-
-    /* ---------- compact notice ---------- */
-    if (notice && noticeToggle) {
-        noticeToggle.addEventListener("click", function () {
-            var collapsed = notice.classList.toggle("is-collapsed");
-            noticeToggle.setAttribute("aria-expanded", String(!collapsed));
-            noticeToggle.querySelector("span").textContent = collapsed ? "Show" : "Hide";
-        });
-
-        /* Keep the first mobile screen compact; the full notice stays one tap away. */
-        if (window.matchMedia("(max-width: 575.98px)").matches) {
-            notice.classList.add("is-collapsed");
-            noticeToggle.setAttribute("aria-expanded", "false");
-            noticeToggle.querySelector("span").textContent = "Show";
-        }
     }
 
     /* ---------- group services by category ---------- */
     var cats = {};
-    SERVICES.forEach(function (s) {
-        var c = s.category || "Other";
-        if (!cats[c]) cats[c] = [];
-        cats[c].push(s);
+    SERVICES.forEach(function (service) {
+        var category = service.category || "Other";
+        if (!cats[category]) cats[category] = [];
+        cats[category].push(service);
     });
 
-    /* ---------- CATEGORY dropdown: searchable like the SMS page ---------- */
+    /* ---------- CATEGORY dropdown ---------- */
     if (window.Choices) {
         categoryChoices = new Choices("#categorySelect", {
             searchEnabled: true,
@@ -330,22 +220,22 @@ function boostInit() {
             allowHTML: false
         });
 
-        var catOpts = [{ value: "", label: "Select Category" }];
-        Object.keys(cats).sort().forEach(function (c) {
-            catOpts.push({ value: c, label: c });
+        var categoryOptions = [{ value: "", label: "Select Category" }];
+        Object.keys(cats).sort().forEach(function (category) {
+            categoryOptions.push({ value: category, label: category });
         });
-        categoryChoices.setChoices(catOpts, "value", "label", true);
+        categoryChoices.setChoices(categoryOptions, "value", "label", true);
     } else {
         categorySelect.innerHTML = '<option value="">Select Category</option>';
-        Object.keys(cats).sort().forEach(function (c) {
-            var opt = document.createElement("option");
-            opt.value = c;
-            opt.textContent = c;
-            categorySelect.appendChild(opt);
+        Object.keys(cats).sort().forEach(function (category) {
+            var option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            categorySelect.appendChild(option);
         });
     }
 
-    /* ---------- SERVICE dropdown: searchable, loaded per category ---------- */
+    /* ---------- SERVICE dropdown ---------- */
     if (window.Choices) {
         serviceChoices = new Choices("#serviceSelect", {
             searchEnabled: true,
@@ -361,57 +251,13 @@ function boostInit() {
     }
 
     function currentServiceData() {
-        if (!categorySelect.value) return null;
-
-        var id = serviceSelect.value;
-        if (!id) return null;
+        if (!categorySelect.value || !serviceSelect.value) return null;
 
         var list = cats[categorySelect.value] || [];
         for (var i = 0; i < list.length; i++) {
-            if (String(list[i].id) === String(id)) return list[i];
+            if (String(list[i].id) === String(serviceSelect.value)) return list[i];
         }
         return null;
-    }
-
-    function updateProgress() {
-        var s = currentServiceData();
-        var qty = parseInt(qtyInput.value || "0", 10);
-        var hasPrice = s && !isNaN(qty) && qty >= parseInt(s.min_order, 10);
-        var checks = {
-            platform: Boolean(categorySelect.value && serviceSelect.value),
-            details: Boolean(linkInput.value.trim() && qtyInput.value),
-            review: Boolean(hasPrice)
-        };
-        var currentSet = false;
-
-        progressSteps.forEach(function (step) {
-            var done = checks[step.dataset.boostStep];
-            step.classList.toggle("is-done", done);
-            if (!done && !currentSet) {
-                step.classList.add("is-current");
-                currentSet = true;
-            } else {
-                step.classList.remove("is-current");
-            }
-        });
-    }
-
-    function updateSummary(s, qty) {
-        if (!s) {
-            serviceMeta.hidden = true;
-            summaryService.textContent = "Choose a category and service to see your order estimate.";
-            summaryMeter.style.width = "0%";
-            return;
-        }
-
-        serviceMeta.hidden = false;
-        metaMin.textContent = parseInt(s.min_order, 10).toLocaleString();
-        metaMax.textContent = parseInt(s.max_order, 10).toLocaleString();
-        summaryService.textContent = s.name;
-
-        var max = Math.max(parseInt(s.max_order, 10), 1);
-        var pct = qty ? Math.min(100, Math.max(6, (qty / max) * 100)) : 6;
-        summaryMeter.style.width = pct + "%";
     }
 
     function resetServiceUI() {
@@ -420,9 +266,7 @@ function boostInit() {
         qtyInput.max = "";
         qtyHint.innerText = "";
         priceEl.innerText = "₦0.00";
-        priceEl.classList.remove("has-price");
-        updateSummary(null, 0);
-        updateProgress();
+        summaryService.innerText = "Select a category and service to see the price.";
     }
 
     function loadServicesFor(category) {
@@ -441,21 +285,21 @@ function boostInit() {
             return;
         }
 
-        var opts = [{ value: "", label: "Select a service…" }];
-        cats[category].forEach(function (s) {
-            opts.push({ value: String(s.id), label: s.name });
+        var options = [{ value: "", label: "Select a service…" }];
+        cats[category].forEach(function (service) {
+            options.push({ value: String(service.id), label: service.name });
         });
 
         if (serviceChoices) {
-            serviceChoices.setChoices(opts, "value", "label", true);
+            serviceChoices.setChoices(options, "value", "label", true);
             serviceChoices.setChoiceByValue("");
         } else {
             serviceSelect.innerHTML = "";
-            opts.forEach(function (o) {
-                var opt = document.createElement("option");
-                opt.value = o.value;
-                opt.textContent = o.label;
-                serviceSelect.appendChild(opt);
+            options.forEach(function (item) {
+                var option = document.createElement("option");
+                option.value = item.value;
+                option.textContent = item.label;
+                serviceSelect.appendChild(option);
             });
         }
 
@@ -466,56 +310,48 @@ function boostInit() {
         loadServicesFor(categorySelect.value);
     });
 
-    /* ---------- live price estimate (hybrid pricing) ---------- */
+    /* ---------- live price estimate ---------- */
     function calcPrice() {
-        var s = currentServiceData();
+        var service = currentServiceData();
         var qty = parseInt(qtyInput.value || "0", 10);
 
-        if (!s) {
+        if (!service) {
             resetServiceUI();
             return;
         }
 
-        var min = parseInt(s.min_order, 10);
-        var max = parseInt(s.max_order, 10);
+        var min = parseInt(service.min_order, 10);
+        var max = parseInt(service.max_order, 10);
 
         qtyInput.min = min;
         qtyInput.max = max;
         qtyInput.placeholder = "Min: " + min.toLocaleString() + " - Max: " + max.toLocaleString();
         qtyHint.innerText = "Enter between " + min.toLocaleString() + " and " + max.toLocaleString();
-        updateSummary(s, qty);
+        summaryService.innerText = service.name;
 
         if (qty >= min) {
-            var providerCost = (parseFloat(s.rate) / 1000) * qty;
+            var providerCost = (parseFloat(service.rate) / 1000) * qty;
             var price = (providerCost + PROFIT_FLAT + (providerCost * PROFIT_PERCENT / 100)) * EXCHANGE_RATE;
             priceEl.innerText = "₦" + price.toLocaleString("en-US", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
-            priceEl.classList.add("has-price");
-            priceEl.classList.remove("price-pop");
-            void priceEl.offsetWidth;
-            priceEl.classList.add("price-pop");
         } else {
             priceEl.innerText = "₦0.00";
-            priceEl.classList.remove("has-price");
         }
-
-        updateProgress();
     }
 
     serviceSelect.addEventListener("change", calcPrice);
-    linkInput.addEventListener("input", updateProgress);
 
-    /* ---------- QUANTITY ENFORCEMENT ---------- */
+    /* ---------- quantity limits ---------- */
     qtyInput.addEventListener("input", function () {
-        var s = currentServiceData();
-        if (!s) return;
+        var service = currentServiceData();
+        if (!service) return;
 
-        var max = parseInt(s.max_order, 10);
-        var v = parseInt(qtyInput.value, 10);
+        var max = parseInt(service.max_order, 10);
+        var value = parseInt(qtyInput.value, 10);
 
-        if (!isNaN(v) && v > max) {
+        if (!isNaN(value) && value > max) {
             qtyInput.value = max;
             notify("error", "Maximum quantity for this service is " + max.toLocaleString() + ".");
         }
@@ -523,31 +359,31 @@ function boostInit() {
     });
 
     qtyInput.addEventListener("change", function () {
-        var s = currentServiceData();
-        if (!s) return;
+        var service = currentServiceData();
+        if (!service) return;
 
-        var min = parseInt(s.min_order, 10);
-        var v = parseInt(qtyInput.value, 10);
+        var min = parseInt(service.min_order, 10);
+        var value = parseInt(qtyInput.value, 10);
 
-        if (qtyInput.value !== "" && !isNaN(v) && v < min) {
+        if (qtyInput.value !== "" && !isNaN(value) && value < min) {
             qtyInput.value = min;
             notify("warning", "Minimum quantity for this service is " + min.toLocaleString() + ".");
         }
         calcPrice();
     });
 
-    /* ---------- submit: validate in JS, then AJAX (no reload) ---------- */
+    /* ---------- submit with AJAX ---------- */
     form.addEventListener("submit", function (e) {
         e.preventDefault();
 
-        var s = currentServiceData();
-        if (!s) {
+        var service = currentServiceData();
+        if (!service) {
             notify("error", "Please select a category and a service first.");
             return;
         }
 
-        var min = parseInt(s.min_order, 10);
-        var max = parseInt(s.max_order, 10);
+        var min = parseInt(service.min_order, 10);
+        var max = parseInt(service.max_order, 10);
         var qty = parseInt(qtyInput.value, 10);
 
         if (isNaN(qty) || qty < min || qty > max) {
@@ -566,20 +402,20 @@ function boostInit() {
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Placing order…</span>';
 
-        var fd = new FormData(form);
-        fd.append("ajax", "1");
+        var formData = new FormData(form);
+        formData.append("ajax", "1");
 
         fetch(form.action || window.location.href, {
             method: "POST",
             headers: { "X-Requested-With": "XMLHttpRequest" },
-            body: fd
+            body: formData
         })
-        .then(function (r) {
-            var ct = r.headers.get("content-type") || "";
-            if (!ct.includes("application/json")) {
+        .then(function (response) {
+            var contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("application/json")) {
                 throw new Error("unexpected response");
             }
-            return r.json();
+            return response.json();
         })
         .then(function (data) {
             if (data.success && data.order) {
@@ -607,28 +443,8 @@ function boostInit() {
         .finally(function () {
             btn.disabled = false;
             btn.innerHTML = original;
-            updateProgress();
         });
     });
-
-    /* ---------- order details toggle ---------- */
-    function toggleOrderDetails(button) {
-        var row = button.closest(".boost-order-row");
-        var details = row ? row.querySelector(".boost-order-details") : null;
-        if (!details) return;
-
-        var expanded = button.getAttribute("aria-expanded") === "true";
-        button.setAttribute("aria-expanded", String(!expanded));
-        row.classList.toggle("is-expanded", !expanded);
-        details.hidden = expanded;
-    }
-
-    if (ordersWrap) {
-        ordersWrap.addEventListener("click", function (e) {
-            var toggle = e.target.closest(".boost-order-toggle");
-            if (toggle) toggleOrderDetails(toggle);
-        });
-    }
 
     function getOrderList() {
         var list = ordersWrap.querySelector(".boost-order-list");
@@ -640,82 +456,48 @@ function boostInit() {
         return list;
     }
 
-    /* ---------- inject new order row (no reload) ---------- */
-    function addOrderRow(o) {
+    /* ---------- inject new order row without reloading ---------- */
+    function addOrderRow(order) {
         var empty = document.getElementById("noOrders");
         if (empty) empty.remove();
 
         var list = getOrderList();
         var row = document.createElement("article");
         row.className = "boost-order-row";
-        row.dataset.orderId = o.id;
+        row.dataset.orderId = order.id;
         row.dataset.open = "1";
-
-        var glyph = document.createElement("span");
-        glyph.className = "boost-order-glyph";
-        glyph.setAttribute("aria-hidden", "true");
-        glyph.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i>';
 
         var main = document.createElement("div");
         main.className = "boost-order-main";
 
-        var svc = document.createElement("strong");
-        svc.className = "boost-order-service";
-        svc.textContent = o.service_name;
+        var serviceName = document.createElement("strong");
+        serviceName.className = "boost-order-service";
+        serviceName.textContent = order.service_name;
 
         var meta = document.createElement("span");
         meta.className = "boost-order-meta mono";
-        meta.textContent = parseInt(o.quantity, 10).toLocaleString() +
-            " units · " + (o.link || "").slice(0, 35);
+        meta.textContent = parseInt(order.quantity, 10).toLocaleString() +
+            " units · " + (order.link || "").slice(0, 35);
 
-        var details = document.createElement("div");
-        details.className = "boost-order-details";
-        details.id = "boost-order-details-" + o.id;
-        details.hidden = true;
-
-        var orderNo = document.createElement("span");
-        orderNo.className = "mono";
-        orderNo.textContent = "Order #" + o.id;
-
-        details.appendChild(orderNo);
-        if (o.link) {
-            var openLink = document.createElement("a");
-            openLink.href = o.link;
-            openLink.target = "_blank";
-            openLink.rel = "noopener noreferrer";
-            openLink.textContent = "Open target link";
-            details.appendChild(openLink);
-        }
-        main.appendChild(svc);
+        main.appendChild(serviceName);
         main.appendChild(meta);
-        main.appendChild(details);
 
         var side = document.createElement("div");
         side.className = "boost-order-side";
 
         var badge = document.createElement("span");
         badge.className = "boost-status boost-status--" +
-            o.status.toLowerCase().replace(/\s+/g, "-");
-        badge.textContent = o.status;
+            order.status.toLowerCase().replace(/\s+/g, "-");
+        badge.textContent = order.status;
 
         var price = document.createElement("span");
         price.className = "boost-order-price mono";
-        price.textContent = "₦" + parseFloat(o.price).toLocaleString("en-US", {
+        price.textContent = "₦" + parseFloat(order.price).toLocaleString("en-US", {
             minimumFractionDigits: 2
         });
 
-        var toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "boost-order-toggle";
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-controls", details.id);
-        toggle.setAttribute("aria-label", "Show details for order " + o.id);
-        toggle.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
-
         side.appendChild(badge);
         side.appendChild(price);
-        side.appendChild(toggle);
-        row.appendChild(glyph);
         row.appendChild(main);
         row.appendChild(side);
         list.insertBefore(row, list.firstElementChild);
@@ -727,7 +509,7 @@ function boostInit() {
         pollRow(row);
     }
 
-    /* ---------- live status polling (every 10s for open orders) ---------- */
+    /* ---------- live status polling ---------- */
     function pollRow(row) {
         if (row.dataset.open !== "1") return;
         var id = row.dataset.orderId;
@@ -742,13 +524,13 @@ function boostInit() {
             fetch("{% url 'boost_status' %}?order_id=" + id, {
                 headers: { "X-Requested-With": "XMLHttpRequest" }
             })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d.success) return;
-                badge.textContent = d.status;
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (!data.success) return;
+                badge.textContent = data.status;
                 badge.className = "boost-status boost-status--" +
-                    d.status.toLowerCase().replace(/\s+/g, "-");
-                if (["Completed", "Partial", "Canceled"].indexOf(d.status) !== -1) {
+                    data.status.toLowerCase().replace(/\s+/g, "-");
+                if (["Completed", "Partial", "Canceled"].indexOf(data.status) !== -1) {
                     row.dataset.open = "0";
                     clearInterval(timer);
                 }
@@ -764,7 +546,7 @@ function boostInit() {
 }
 
 /* Choices.js + toast.js load at the bottom of dashboard_base.html,
-   so wait until DOM is ready before initializing (same pattern as sms.js) */
+   so wait until DOM is ready before initializing */
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boostInit);
 } else {
