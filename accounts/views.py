@@ -863,16 +863,62 @@ def transactions_page(request):
         status="successful",
     ).aggregate(total=Sum("amount"))["total"] or 0
 
+    # Map phone numbers to their SMS order IDs so old and new transaction
+    # descriptions can show the order ID instead of exposing the number.
+    number_orders = (
+        Order.objects
+        .filter(user=request.user)
+        .exclude(phone_number__isnull=True)
+        .exclude(phone_number="")
+        .order_by("created_at")
+    )
+
+    order_ids_by_phone = {}
+    for order in number_orders:
+        if order.order_id:
+            order_ids_by_phone[order.phone_number] = order.order_id
+
+    def description_with_order_id(description):
+        """Replace the phone number inside a number-payment description with
+        the matching order ID. Leaves every other description unchanged."""
+        if not description or "number" not in description.lower():
+            return description
+
+        opening_bracket = description.rfind("(")
+        closing_bracket = description.rfind(")")
+
+        if opening_bracket == -1 or closing_bracket <= opening_bracket:
+            return description
+
+        phone_number = description[
+            opening_bracket + 1:closing_bracket
+        ].strip()
+        order_id = order_ids_by_phone.get(phone_number)
+
+        if not order_id:
+            return description
+
+        return (
+            description[:opening_bracket]
+            + f"({order_id})"
+            + description[closing_bracket + 1:]
+        )
+
     # Dashboard-style rows: credit/debit direction + description text
     tx_rows = []
     for tx in transactions:
+        description = getattr(tx, "description", "") \
+            or tx.transaction_type.replace("_", " ").title()
+
+        if tx.transaction_type == "payment":
+            description = description_with_order_id(description)
+
         tx_rows.append({
             "txn_type": "credit" if tx.transaction_type in (
                 "deposit", "refund", "referral", "redeem",
                 "funding", "credit", "wallet_funding",
             ) else "debit",
-            "description": getattr(tx, "description", "")
-                           or tx.transaction_type.replace("_", " ").title(),
+            "description": description,
             "created_at": tx.created_at,
             "amount": tx.amount,
             "status": tx.status,
