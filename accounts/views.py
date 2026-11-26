@@ -107,6 +107,41 @@ def cancel_order_view(request):
     return redirect("sms")
 
 @login_required
+def get_log_product_image_url(log_purchase):
+    """Return the saved product image URL for a log purchase, if available."""
+    candidates = []
+
+    # Try common product relations first. Use whichever one exists in your model.
+    for relation_name in ("product", "log", "group"):
+        relation = getattr(log_purchase, relation_name, None)
+        if relation:
+            candidates.append(relation)
+
+    # Also check the LogPurchase object itself in case the image is saved there.
+    candidates.append(log_purchase)
+
+    image_fields = ("image", "product_image", "logo", "photo")
+
+    for item in candidates:
+        # Some views/models may already expose a direct image URL.
+        direct_url = getattr(item, "image_url", None)
+        if direct_url:
+            return str(direct_url)
+
+        for field_name in image_fields:
+            image = getattr(item, field_name, None)
+            if not image:
+                continue
+
+            try:
+                return image.url
+            except (AttributeError, ValueError, OSError):
+                return str(image)
+
+    return ""
+
+
+@login_required
 def orders_view(request):
     user_orders = Order.objects.filter(user=request.user).order_by("-created_at")
     log_purchases = LogPurchase.objects.filter(user=request.user).order_by("-created_at")
@@ -116,8 +151,8 @@ def orders_view(request):
     # Map internal SMS order statuses to display statuses the template
     # understands. A number that got its SMS ("received") IS completed.
     SMS_STATUS_MAP = {
-        "received": "completed",   # SMS arrived = success
-        "waiting": "pending",      # still waiting for SMS
+        "received": "completed",
+        "waiting": "pending",
         "pending": "pending",
         "cancelled": "cancelled",
         "expired": "expired",
@@ -161,6 +196,7 @@ def orders_view(request):
             "status": "completed",
             "created_at": lp.created_at,
             "order_id": lp.order_id or "",
+            "image_url": get_log_product_image_url(lp),
         })
 
     # ---- Boost orders ----
@@ -183,7 +219,7 @@ def orders_view(request):
             "order_id": b.provider_order_id or "",
         })
 
-    # newest first across all three types
+    # Newest first across all three types.
     purchases.sort(key=lambda x: x["created_at"], reverse=True)
 
     return render(
@@ -194,6 +230,7 @@ def orders_view(request):
             "user_wallet": wallet,
         },
     )
+
 
 
 @login_required

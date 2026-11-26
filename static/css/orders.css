@@ -12,14 +12,14 @@
     --orders-text: var(--text, #e5e7eb);
     --orders-muted: var(--muted, #94a3b8);
 
-    /* Same light-blue family used across the ABFverify panel */
-    --orders-blue: var(--accent, #38bdf8);
-    --orders-blue-strong: #0ea5e9;
-    --orders-blue-deep: #0284c7;
-    --orders-blue-soft: rgba(56, 189, 248, 0.12);
-    --orders-blue-softer: rgba(56, 189, 248, 0.07);
-    --orders-blue-border: rgba(56, 189, 248, 0.28);
-    --orders-row-hover: rgba(56, 189, 248, 0.05);
+    /* Same ABFverify blue used on the Boost Accounts page */
+    --orders-blue: var(--brand, #2563eb);
+    --orders-blue-strong: #1d4ed8;
+    --orders-blue-deep: #1e40af;
+    --orders-blue-soft: var(--brand-soft, rgba(37, 99, 235, 0.12));
+    --orders-blue-softer: rgba(37, 99, 235, 0.07);
+    --orders-blue-border: var(--brand-border, rgba(37, 99, 235, 0.28));
+    --orders-row-hover: rgba(37, 99, 235, 0.055);
 
     --orders-green: var(--success, #22c55e);
     --orders-amber: var(--warning, #f59e0b);
@@ -44,13 +44,13 @@ html.light .orders-page,
     --orders-text: var(--text, #0f172a);
     --orders-muted: var(--muted, #64748b);
 
-    --orders-blue: var(--accent, #0ea5e9);
-    --orders-blue-strong: #0284c7;
-    --orders-blue-deep: #0369a1;
-    --orders-blue-soft: rgba(14, 165, 233, 0.10);
-    --orders-blue-softer: rgba(14, 165, 233, 0.06);
-    --orders-blue-border: rgba(14, 165, 233, 0.24);
-    --orders-row-hover: rgba(14, 165, 233, 0.055);
+    --orders-blue: var(--brand, #2563eb);
+    --orders-blue-strong: #1d4ed8;
+    --orders-blue-deep: #1e40af;
+    --orders-blue-soft: var(--brand-soft, rgba(37, 99, 235, 0.10));
+    --orders-blue-softer: rgba(37, 99, 235, 0.06);
+    --orders-blue-border: var(--brand-border, rgba(37, 99, 235, 0.24));
+    --orders-row-hover: rgba(37, 99, 235, 0.055);
 
     --orders-shadow: 0 18px 42px rgba(15, 23, 42, 0.09);
     --orders-shadow-sm: 0 8px 22px rgba(15, 23, 42, 0.07);
@@ -136,7 +136,7 @@ html.light .orders-page,
     background: linear-gradient(135deg, var(--orders-blue), var(--orders-blue-strong));
     border-color: transparent;
     color: #ffffff;
-    box-shadow: 0 8px 18px rgba(14, 165, 233, 0.22);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
 }
 
 /* =========================================================
@@ -227,7 +227,7 @@ html.light .orders-page,
     border-radius: 14px;
     background: linear-gradient(135deg, var(--orders-blue), var(--orders-blue-strong));
     color: #ffffff;
-    box-shadow: 0 8px 18px rgba(14, 165, 233, 0.18);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
 }
 
 /* Main order info */
@@ -647,7 +647,7 @@ html.light .orders-page,
     border-radius: 20px;
     background: linear-gradient(135deg, var(--orders-blue), var(--orders-blue-strong));
     color: #ffffff;
-    box-shadow: 0 10px 24px rgba(14, 165, 233, 0.22);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
 }
 
 .mpm-title{

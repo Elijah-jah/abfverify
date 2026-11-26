@@ -8,7 +8,7 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=4">
 
 <div class="orders-page">
 
@@ -42,20 +42,8 @@
              data-date="{{ o.created_at|date:'M j, Y · H:i' }}"
              data-status="{{ o.status }}"
              data-order-id="{{ o.order_id|default:'' }}"
-             {% if o.type == 'log' %}
-                 {% if o.image_url %}
+             {% if o.type == 'log' and o.image_url %}
              data-image="{{ o.image_url }}"
-                 {% elif o.product_image %}
-             data-image="{{ o.product_image }}"
-                 {% elif o.image %}
-             data-image="{{ o.image.url }}"
-                 {% elif o.product.image %}
-             data-image="{{ o.product.image.url }}"
-                 {% elif o.log.image %}
-             data-image="{{ o.log.image.url }}"
-                 {% else %}
-             data-image=""
-                 {% endif %}
              {% else %}
              data-image=""
              {% endif %}
@@ -67,15 +55,15 @@
 
             {% if o.type == 'number' %}
             <div class="mp-type-icon mp-type-icon--number" aria-hidden="true">
-                <i class="bi bi-telephone-fill"></i>
+                <i class="fa-solid fa-phone"></i>
             </div>
             {% elif o.type == 'boost' %}
             <div class="mp-type-icon mp-type-icon--boost" aria-hidden="true">
-                <i class="bi bi-rocket-takeoff-fill"></i>
+                <i class="fa-solid fa-rocket"></i>
             </div>
             {% else %}
             <div class="mp-type-icon mp-type-icon--log" aria-hidden="true">
-                <i class="bi bi-key-fill"></i>
+                <i class="fa-solid fa-key"></i>
             </div>
             {% endif %}
 
@@ -89,7 +77,7 @@
                         {% if o.detail %}
                             <span>{{ o.detail }}</span>
                             <button class="mp-copy" type="button" data-copy="{{ o.detail|cut:' ' }}" title="Copy number" aria-label="Copy phone number">
-                                <i class="bi bi-clipboard"></i>
+                                <i class="fa-solid fa-copy"></i>
                             </button>
                         {% else %}
                             <span>&mdash;</span>
@@ -100,7 +88,7 @@
                         {% if o.otp %}
                             <strong>{{ o.otp }}</strong>
                             <button class="mp-copy" type="button" data-copy="{{ o.otp }}" title="Copy OTP" aria-label="Copy OTP">
-                                <i class="bi bi-clipboard"></i>
+                                <i class="fa-solid fa-copy"></i>
                             </button>
                         {% else %}
                             <strong class="mp-otp-none">-- --</strong>
@@ -112,7 +100,7 @@
                         {% if o.detail %}
                             <span>{{ o.detail|truncatechars:45 }}</span>
                             <button class="mp-copy" type="button" data-copy="{{ o.detail }}" title="Copy link" aria-label="Copy boosted link">
-                                <i class="bi bi-clipboard"></i>
+                                <i class="fa-solid fa-copy"></i>
                             </button>
                         {% else %}
                             <span>&mdash;</span>
@@ -121,7 +109,7 @@
                     {% if o.description %}
                     <p class="mp-otp mp-boost-units"><strong>{{ o.description }}</strong></p>
                     {% endif %}
-                    <span class="mp-tap">View details <i class="bi bi-chevron-right"></i></span>
+                    <span class="mp-tap">View details <i class="fa-solid fa-chevron-right"></i></span>
                 {% else %}
                     <!-- LOG purchase: order ID + login details -->
                     <div class="mp-logline">
@@ -131,11 +119,11 @@
                         <span class="mp-format">{% if o.format_string %}{{ o.format_string|truncatechars:52 }}{% else %}&mdash;{% endif %}</span>
                         {% if o.format_string %}
                         <button class="mp-copy" type="button" data-copy="{{ o.format_string }}" title="Copy login" aria-label="Copy login details">
-                            <i class="bi bi-clipboard"></i>
+                            <i class="fa-solid fa-copy"></i>
                         </button>
                         {% endif %}
                     </div>
-                    <span class="mp-tap">View details <i class="bi bi-chevron-right"></i></span>
+                    <span class="mp-tap">View details <i class="fa-solid fa-chevron-right"></i></span>
                 {% endif %}
 
                 <p class="mp-date">{{ o.created_at|date:"M j, Y · H:i" }}</p>
@@ -164,7 +152,7 @@
         </div>
         {% empty %}
         <div class="mp-empty">
-            <div class="mp-empty-icon" aria-hidden="true"><i class="bi bi-bag"></i></div>
+            <div class="mp-empty-icon" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></div>
             <h3>No orders yet</h3>
             <p>Your purchased numbers, logs and boosts will appear here.</p>
             <div class="mp-empty-btns">
@@ -182,12 +170,12 @@
         <div class="mp-modal" id="mpmCard" role="dialog" aria-modal="true" aria-labelledby="mpmTitle">
 
             <button type="button" class="mpm-close" id="mpmClose" aria-label="Close order details">
-                <i class="bi bi-x-lg"></i>
+                <i class="fa-solid fa-xmark"></i>
             </button>
 
             <div class="mpm-visual" id="mpmVisual" aria-hidden="true">
                 <img class="mpm-image" id="mpmImage" alt="" hidden>
-                <span class="mpm-icon" id="mpmIcon"><i class="bi bi-telephone-fill"></i></span>
+                <span class="mpm-icon" id="mpmIcon"><i class="fa-solid fa-phone"></i></span>
             </div>
 
             <h5 class="mpm-title" id="mpmTitle"></h5>
@@ -203,20 +191,20 @@
             <!-- Combined line: login details, phone number or boost link -->
             <p class="mpm-box-label" id="mpmBoxLabel">Details</p>
             <div class="mpm-box" id="mpmBox">
-                <span class="mpm-box-icon" id="mpmBoxIcon" aria-hidden="true"><i class="bi bi-telephone-fill"></i></span>
+                <span class="mpm-box-icon" id="mpmBoxIcon" aria-hidden="true"><i class="fa-solid fa-phone"></i></span>
                 <span class="mpm-box-text" id="mpmText"></span>
                 <button type="button" class="mpm-copy" id="mpmCopy">
-                    <i class="bi bi-clipboard"></i><span>Copy</span>
+                    <i class="fa-solid fa-copy"></i><span>Copy</span>
                 </button>
             </div>
 
             <!-- OTP: numbers only -->
             <div class="mpm-otp" id="mpmOtpRow" hidden>
-                <span class="mpm-otp-icon" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></span>
+                <span class="mpm-otp-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
                 <span class="mpm-otp-label">OTP</span>
                 <strong id="mpmOtp"></strong>
                 <button type="button" class="mpm-copy mpm-copy-sm" id="mpmOtpCopy" aria-label="Copy OTP">
-                    <i class="bi bi-clipboard"></i>
+                    <i class="fa-solid fa-copy"></i>
                 </button>
             </div>
 
@@ -237,7 +225,7 @@
             </div>
 
             <button type="button" class="mpm-done" id="mpmDone">
-                <i class="bi bi-check2"></i> Done
+                <i class="fa-solid fa-check"></i> Done
             </button>
 
         </div>
@@ -300,7 +288,7 @@
                 var icon = btn.querySelector("i");
                 if (icon) {
                     var old = icon.className;
-                    icon.className = "bi bi-check2";
+                    icon.className = "fa-solid fa-check";
                     setTimeout(function () { icon.className = old; }, 1500);
                 }
             }
@@ -370,9 +358,9 @@
     };
 
     var TYPE_ICON = {
-        number: "bi-telephone-fill",
-        log: "bi-key-fill",
-        boost: "bi-rocket-takeoff-fill"
+        number: "fa-phone",
+        log: "fa-key",
+        boost: "fa-rocket"
     };
 
     var BOX_LABEL = {
@@ -382,13 +370,13 @@
     };
 
     var BOX_ICON = {
-        number: "bi-telephone-fill",
-        log: "bi-key-fill",
-        boost: "bi-link-45deg"
+        number: "fa-phone",
+        log: "fa-key",
+        boost: "fa-link"
     };
 
     function setIcon(el, className) {
-        el.innerHTML = '<i class="bi ' + className + '"></i>';
+        el.innerHTML = '<i class="fa-solid ' + className + '"></i>';
     }
 
     function formatNaira(value) {
@@ -409,7 +397,7 @@
         modalCard.className = "mp-modal mp-modal--" + type;
 
         /* Logs use the product image rendered from the database when available.
-           Numbers and boosts always use their Bootstrap icons. */
+           Numbers and boosts always use their Font Awesome icons. */
         var image = d("image");
         if (type === "log" && image) {
             mpmImage.src = image;
