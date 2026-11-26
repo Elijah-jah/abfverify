@@ -69,27 +69,6 @@
     line-height: 1.5;
 }
 
-.boost-balance-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--boost-brand-border);
-    border-radius: 999px;
-    color: var(--boost-brand);
-    background: var(--boost-card);
-    box-shadow: var(--boost-shadow-sm);
-    font-size: 14px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.boost-balance-pill i {
-    font-size: 13px;
-}
-
 /* =========================
    NOTICE
 ========================= */
@@ -728,10 +707,6 @@
 
     .boost-subtitle {
         font-size: 13.5px;
-    }
-
-    .boost-balance-pill {
-        align-self: flex-start;
     }
 
     .boost-notice {
