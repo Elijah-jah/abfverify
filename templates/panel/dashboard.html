@@ -17,7 +17,7 @@ Dashboard
 
 {% block extra_css %}
 <!-- DASHBOARD CSS -->
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -74,6 +74,18 @@ Dashboard
         <span class="dash-svc-text">
             <strong>Boost Accounts</strong>
             <small>Followers, likes &amp; views</small>
+        </span>
+        <i class="fa-solid fa-chevron-right dash-svc-arrow"></i>
+    </a>
+
+    <!-- NEW: Gift Sending -->
+    <a href="{% url 'gift_sending' %}" class="dash-svc">
+        <span class="dash-svc-icon svc-gift">
+            <i class="fa-solid fa-gift"></i>
+        </span>
+        <span class="dash-svc-text">
+            <strong>Gift Sending <span class="dash-svc-badge">New</span></strong>
+            <small>Send gifts to anyone, fast</small>
         </span>
         <i class="fa-solid fa-chevron-right dash-svc-arrow"></i>
     </a>
