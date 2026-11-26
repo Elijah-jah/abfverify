@@ -7,162 +7,232 @@
 {% block section_title %}Boost Accounts{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/boost.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/boost.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
-
-<link rel="stylesheet" href="{% static 'css/boost.css' %}?v=4">
-
 <div class="boost-container">
 
     <!-- HEADER -->
-    <div class="boost-head">
-        <div class="boost-head-text">
+    <header class="boost-hero">
+        <div class="boost-hero-copy">
+            <span class="boost-kicker">
+                <span class="live-dot" aria-hidden="true"></span>
+                Instant delivery console
+            </span>
             <h2>Boost Social Accounts</h2>
             <p class="boost-subtitle">
                 Followers, likes, views &amp; more — starts in minutes.
             </p>
         </div>
-        <div class="boost-balance-pill">
-            <i class="fa-solid fa-wallet"></i>
-            <span>₦{{ user_wallet.balance|floatformat:2|intcomma }}</span>
+
+        <div class="boost-balance-pill" aria-label="Wallet balance">
+            <span class="balance-icon"><i class="fa-solid fa-wallet"></i></span>
+            <span class="balance-copy">
+                <small>Available balance</small>
+                <strong>₦{{ user_wallet.balance|floatformat:2|intcomma }}</strong>
+            </span>
         </div>
-    </div>
+    </header>
 
     <!-- NOTICE -->
-    <div class="boost-notice">
-        <i class="fa-solid fa-circle-info"></i>
-        <p>
+    <section class="boost-notice" id="boostNotice" aria-label="Boost ordering notice">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <p id="boostNoticeText">
             <strong>Don't make multiple orders to the same link.</strong>
-            Wait for the first to finish before starting another order.
-            Boosts take some time to reflect on your account — after ordering, stay calm,
-            your order is processing and will show up.
+            Wait for the first to finish before starting another order. Boosts take some time
+            to reflect on your account — after ordering, stay calm, your order is processing
+            and will show up.
         </p>
-    </div>
+        <button
+            type="button"
+            class="boost-notice-toggle"
+            id="boostNoticeToggle"
+            aria-expanded="true"
+            aria-controls="boostNoticeText">
+            <span>Hide</span>
+            <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+        </button>
+    </section>
 
-    <!-- ORDER FORM -->
-    <form method="POST" id="boostOrderForm" novalidate>
+    <div class="boost-layout">
 
-        {% csrf_token %}
+        <!-- ORDER FORM -->
+        <form method="POST" id="boostOrderForm" class="boost-card boost-order-card" novalidate>
+            {% csrf_token %}
 
-        <div class="boost-card">
+            <div class="boost-card-head">
+                <div>
+                    <span class="boost-eyebrow">Order setup</span>
+                    <h3>Create a new boost</h3>
+                </div>
 
-            <!-- CATEGORY -->
-            <div class="boost-group">
-                <label for="categorySelect">Category</label>
-                <select
-                    class="boost-select"
-                    id="categorySelect"
-                    required>
-                    <option value="">Select Category</option>
-                </select>
+                <div class="boost-progress" aria-label="Order progress">
+                    <span class="progress-step" data-boost-step="platform">
+                        <span class="step-dot" aria-hidden="true"></span>
+                        Platform
+                    </span>
+                    <span class="progress-step" data-boost-step="details">
+                        <span class="step-dot" aria-hidden="true"></span>
+                        Details
+                    </span>
+                    <span class="progress-step" data-boost-step="review">
+                        <span class="step-dot" aria-hidden="true"></span>
+                        Review
+                    </span>
+                </div>
             </div>
 
-            <!-- SERVICE -->
-            <div class="boost-group">
-                <label for="serviceSelect">Service</label>
-                <select
-                    class="boost-select"
-                    id="serviceSelect"
-                    name="service"
-                    required>
-                    <option value="">Select Category First</option>
-                </select>
+            <div class="boost-form-grid">
+                <!-- CATEGORY -->
+                <div class="boost-group">
+                    <label for="categorySelect">Category</label>
+                    <select
+                        class="boost-select"
+                        id="categorySelect"
+                        required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+
+                <!-- SERVICE -->
+                <div class="boost-group">
+                    <label for="serviceSelect">Service</label>
+                    <select
+                        class="boost-select"
+                        id="serviceSelect"
+                        name="service"
+                        required>
+                        <option value="">Select Category First</option>
+                    </select>
+                </div>
+
+                <!-- LINK -->
+                <div class="boost-group">
+                    <label for="boostLink">Link</label>
+                    <input
+                        type="url"
+                        class="boost-input"
+                        id="boostLink"
+                        name="link"
+                        placeholder="https://…"
+                        autocomplete="url"
+                        required>
+                </div>
+
+                <!-- QUANTITY -->
+                <div class="boost-group">
+                    <label for="boostQty">Quantity</label>
+                    <input
+                        type="number"
+                        class="boost-input"
+                        id="boostQty"
+                        name="quantity"
+                        min="1"
+                        inputmode="numeric"
+                        placeholder="Min: 10 - Max: 20 000"
+                        required>
+                    <small id="qtyHint" class="boost-hint"></small>
+                </div>
             </div>
 
-            <!-- LINK -->
-            <div class="boost-group">
-                <label for="boostLink">Link</label>
-                <input
-                    type="url"
-                    class="boost-input"
-                    id="boostLink"
-                    name="link"
-                    placeholder="https://…"
-                    required>
-            </div>
-
-            <!-- QUANTITY (enforced in JS: cannot exceed the service max) -->
-            <div class="boost-group">
-                <label for="boostQty">Quantity</label>
-                <input
-                    type="number"
-                    class="boost-input"
-                    id="boostQty"
-                    name="quantity"
-                    min="1"
-                    placeholder="Min: 10 - Max: 20 000"
-                    required>
-                <small id="qtyHint" class="boost-hint"></small>
-            </div>
-
-            <!-- PRICE -->
-            <div class="boost-price-box">
-                <span class="price-label">
-                    <i class="fa-solid fa-tag"></i>
-                    Total Price
-                </span>
-                <h2 id="boostPrice">₦0.00</h2>
+            <div class="boost-service-meta" id="serviceMeta" hidden>
+                <div>
+                    <span>Minimum</span>
+                    <strong id="metaMin">—</strong>
+                </div>
+                <div>
+                    <span>Maximum</span>
+                    <strong id="metaMax">—</strong>
+                </div>
+                <div>
+                    <span>Status</span>
+                    <strong><span class="meta-live-dot" aria-hidden="true"></span> Ready</strong>
+                </div>
             </div>
 
             <button
                 type="submit"
                 class="boost-button"
                 id="boostBtn">
-                <i class="fa-solid fa-rocket"></i>
-                Place Order
+                <span>Place Order</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
+        </form>
 
-        </div>
+        <!-- SUMMARY + ACTIVITY -->
+        <aside class="boost-sidebar" aria-label="Order summary and recent activity">
+            <section class="boost-summary-card" aria-live="polite">
+                <div class="summary-label">
+                    <span><i class="fa-solid fa-tag" aria-hidden="true"></i> Total price</span>
+                    <small>Live estimate</small>
+                </div>
+                <h2 id="boostPrice">₦0.00</h2>
+                <p id="summaryService">Choose a category and service to see your order estimate.</p>
+                <div class="summary-meter" aria-hidden="true">
+                    <span id="summaryMeter"></span>
+                </div>
+            </section>
 
-    </form>
+            <section class="sessions-wrap boost-activity" id="ordersWrap">
+                <div class="sessions-head">
+                    <h3 class="sessions-title">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        Recent Boost Orders
+                    </h3>
+                    <a href="{% url 'orders' %}" class="boost-view-all">
+                        View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
 
-    <!-- RECENT ORDERS -->
-    {% if orders %}
-    <div class="sessions-wrap" id="ordersWrap">
+                {% if orders %}
+                <div class="boost-order-list">
+                    {% for o in orders|slice:":2" %}
+                    <article
+                        class="boost-order-row"
+                        data-order-id="{{ o.id }}"
+                        data-open="{% if o.status in 'Pending,Processing,In progress' %}1{% else %}0{% endif %}">
 
-        <div class="sessions-head">
-            <h3 class="sessions-title">
-                <span class="live-dot"></span> Recent Boost Orders
-            </h3>
-            <a href="{% url 'orders' %}" class="boost-view-all">
-                View all <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
+                        <span class="boost-order-glyph" aria-hidden="true">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </span>
 
-        {% for o in orders|slice:":2" %}
-        <div class="boost-order-row" data-order-id="{{ o.id }}"
-             data-open="{% if o.status in 'Pending,Processing,In progress' %}1{% else %}0{% endif %}">
+                        <div class="boost-order-main">
+                            <strong class="boost-order-service">{{ o.service.name }}</strong>
+                            <span class="boost-order-meta mono">
+                                {{ o.quantity }} units · {{ o.link|truncatechars:35 }}
+                            </span>
+                            <div class="boost-order-details" id="boost-order-details-{{ o.id }}" hidden>
+                                <span class="mono">Order #{{ o.id }}</span>
+                                <a href="{{ o.link }}" target="_blank" rel="noopener noreferrer">Open target link</a>
+                            </div>
+                        </div>
 
-            <div class="boost-order-main">
-                <strong class="boost-order-service">{{ o.service.name }}</strong>
-                <span class="boost-order-meta mono">{{ o.quantity }} units · {{ o.link|truncatechars:35 }}</span>
-            </div>
-
-            <div class="boost-order-side">
-                <span class="boost-status boost-status--{{ o.status|slugify }}">{{ o.status }}</span>
-                <span class="boost-order-price mono">₦{{ o.price }}</span>
-            </div>
-
-        </div>
-        {% endfor %}
-
+                        <div class="boost-order-side">
+                            <span class="boost-status boost-status--{{ o.status|slugify }}">{{ o.status }}</span>
+                            <span class="boost-order-price mono">₦{{ o.price }}</span>
+                            <button
+                                type="button"
+                                class="boost-order-toggle"
+                                aria-expanded="false"
+                                aria-controls="boost-order-details-{{ o.id }}"
+                                aria-label="Show details for order {{ o.id }}">
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="boost-empty-state" id="noOrders">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    <p>No boost orders yet.</p>
+                    <span>Your latest two orders will appear here.</span>
+                </div>
+                {% endif %}
+            </section>
+        </aside>
     </div>
-    {% else %}
-    <div class="sessions-wrap" id="ordersWrap">
-        <div class="sessions-head">
-            <h3 class="sessions-title">
-                <span class="live-dot"></span> Recent Boost Orders
-            </h3>
-            <a href="{% url 'orders' %}" class="boost-view-all">
-                View all <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
-        <p class="boost-empty" id="noOrders">No boost orders yet.</p>
-    </div>
-    {% endif %}
-
 </div>
 
 <!-- safe JSON dump of services -->
@@ -188,6 +258,17 @@ function boostInit() {
     var priceEl = document.getElementById("boostPrice");
     var form = document.getElementById("boostOrderForm");
     var btn = document.getElementById("boostBtn");
+    var notice = document.getElementById("boostNotice");
+    var noticeToggle = document.getElementById("boostNoticeToggle");
+    var summaryService = document.getElementById("summaryService");
+    var summaryMeter = document.getElementById("summaryMeter");
+    var serviceMeta = document.getElementById("serviceMeta");
+    var metaMin = document.getElementById("metaMin");
+    var metaMax = document.getElementById("metaMax");
+    var ordersWrap = document.getElementById("ordersWrap");
+    var progressSteps = Array.prototype.slice.call(
+        document.querySelectorAll("[data-boost-step]")
+    );
 
     var categoryChoices = null;
     var serviceChoices = null;
@@ -198,7 +279,6 @@ function boostInit() {
             window.showToast(type, msg);
             return;
         }
-        // fallback if toast.js ever fails to load
         var wrap = document.querySelector(".boost-toast-wrap");
         if (!wrap) {
             wrap = document.createElement("div");
@@ -214,6 +294,22 @@ function boostInit() {
             t.classList.remove("show");
             setTimeout(function () { t.remove(); }, 300);
         }, 4000);
+    }
+
+    /* ---------- compact notice ---------- */
+    if (notice && noticeToggle) {
+        noticeToggle.addEventListener("click", function () {
+            var collapsed = notice.classList.toggle("is-collapsed");
+            noticeToggle.setAttribute("aria-expanded", String(!collapsed));
+            noticeToggle.querySelector("span").textContent = collapsed ? "Show" : "Hide";
+        });
+
+        /* Keep the first mobile screen compact; the full notice stays one tap away. */
+        if (window.matchMedia("(max-width: 575.98px)").matches) {
+            notice.classList.add("is-collapsed");
+            noticeToggle.setAttribute("aria-expanded", "false");
+            noticeToggle.querySelector("span").textContent = "Show";
+        }
     }
 
     /* ---------- group services by category ---------- */
@@ -264,6 +360,71 @@ function boostInit() {
         );
     }
 
+    function currentServiceData() {
+        if (!categorySelect.value) return null;
+
+        var id = serviceSelect.value;
+        if (!id) return null;
+
+        var list = cats[categorySelect.value] || [];
+        for (var i = 0; i < list.length; i++) {
+            if (String(list[i].id) === String(id)) return list[i];
+        }
+        return null;
+    }
+
+    function updateProgress() {
+        var s = currentServiceData();
+        var qty = parseInt(qtyInput.value || "0", 10);
+        var hasPrice = s && !isNaN(qty) && qty >= parseInt(s.min_order, 10);
+        var checks = {
+            platform: Boolean(categorySelect.value && serviceSelect.value),
+            details: Boolean(linkInput.value.trim() && qtyInput.value),
+            review: Boolean(hasPrice)
+        };
+        var currentSet = false;
+
+        progressSteps.forEach(function (step) {
+            var done = checks[step.dataset.boostStep];
+            step.classList.toggle("is-done", done);
+            if (!done && !currentSet) {
+                step.classList.add("is-current");
+                currentSet = true;
+            } else {
+                step.classList.remove("is-current");
+            }
+        });
+    }
+
+    function updateSummary(s, qty) {
+        if (!s) {
+            serviceMeta.hidden = true;
+            summaryService.textContent = "Choose a category and service to see your order estimate.";
+            summaryMeter.style.width = "0%";
+            return;
+        }
+
+        serviceMeta.hidden = false;
+        metaMin.textContent = parseInt(s.min_order, 10).toLocaleString();
+        metaMax.textContent = parseInt(s.max_order, 10).toLocaleString();
+        summaryService.textContent = s.name;
+
+        var max = Math.max(parseInt(s.max_order, 10), 1);
+        var pct = qty ? Math.min(100, Math.max(6, (qty / max) * 100)) : 6;
+        summaryMeter.style.width = pct + "%";
+    }
+
+    function resetServiceUI() {
+        qtyInput.placeholder = "Min: 10 - Max: 20 000";
+        qtyInput.min = 1;
+        qtyInput.max = "";
+        qtyHint.innerText = "";
+        priceEl.innerText = "₦0.00";
+        priceEl.classList.remove("has-price");
+        updateSummary(null, 0);
+        updateProgress();
+    }
+
     function loadServicesFor(category) {
         if (serviceChoices) serviceChoices.clearStore();
 
@@ -301,31 +462,9 @@ function boostInit() {
         resetServiceUI();
     }
 
-    function resetServiceUI() {
-        qtyInput.placeholder = "Min: 10 - Max: 20 000";
-        qtyInput.min = 1;
-        qtyInput.max = "";
-        qtyHint.innerText = "";
-        priceEl.innerText = "₦0.00";
-    }
-
     categorySelect.addEventListener("change", function () {
         loadServicesFor(categorySelect.value);
     });
-
-    /* ---------- current service's data ---------- */
-    function currentServiceData() {
-        if (!categorySelect.value) return null;
-
-        var id = serviceSelect.value;
-        if (!id) return null;
-
-        var list = cats[categorySelect.value] || [];
-        for (var i = 0; i < list.length; i++) {
-            if (String(list[i].id) === String(id)) return list[i];
-        }
-        return null;
-    }
 
     /* ---------- live price estimate (hybrid pricing) ---------- */
     function calcPrice() {
@@ -344,6 +483,7 @@ function boostInit() {
         qtyInput.max = max;
         qtyInput.placeholder = "Min: " + min.toLocaleString() + " - Max: " + max.toLocaleString();
         qtyHint.innerText = "Enter between " + min.toLocaleString() + " and " + max.toLocaleString();
+        updateSummary(s, qty);
 
         if (qty >= min) {
             var providerCost = (parseFloat(s.rate) / 1000) * qty;
@@ -352,16 +492,22 @@ function boostInit() {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+            priceEl.classList.add("has-price");
+            priceEl.classList.remove("price-pop");
+            void priceEl.offsetWidth;
+            priceEl.classList.add("price-pop");
         } else {
             priceEl.innerText = "₦0.00";
+            priceEl.classList.remove("has-price");
         }
+
+        updateProgress();
     }
 
     serviceSelect.addEventListener("change", calcPrice);
+    linkInput.addEventListener("input", updateProgress);
 
-    /* ---------- QUANTITY ENFORCEMENT ----------
-       Typing above the max clamps to the max (with error toast).
-       Leaving the field below the min snaps to the min (with warning). */
+    /* ---------- QUANTITY ENFORCEMENT ---------- */
     qtyInput.addEventListener("input", function () {
         var s = currentServiceData();
         if (!s) return;
@@ -394,7 +540,6 @@ function boostInit() {
     form.addEventListener("submit", function (e) {
         e.preventDefault();
 
-        // client-side validation with toast errors
         var s = currentServiceData();
         if (!s) {
             notify("error", "Please select a category and a service first.");
@@ -419,7 +564,7 @@ function boostInit() {
 
         var original = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Placing order…';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Placing order…</span>';
 
         var fd = new FormData(form);
         fd.append("ajax", "1");
@@ -444,7 +589,6 @@ function boostInit() {
 
                 if (categoryChoices) categoryChoices.setChoiceByValue("");
                 loadServicesFor("");
-
                 linkInput.focus();
             } else if (data.redirect) {
                 notify(data.level === "warning" ? "warning" : "error",
@@ -463,28 +607,54 @@ function boostInit() {
         .finally(function () {
             btn.disabled = false;
             btn.innerHTML = original;
+            updateProgress();
         });
     });
 
+    /* ---------- order details toggle ---------- */
+    function toggleOrderDetails(button) {
+        var row = button.closest(".boost-order-row");
+        var details = row ? row.querySelector(".boost-order-details") : null;
+        if (!details) return;
+
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        row.classList.toggle("is-expanded", !expanded);
+        details.hidden = expanded;
+    }
+
+    if (ordersWrap) {
+        ordersWrap.addEventListener("click", function (e) {
+            var toggle = e.target.closest(".boost-order-toggle");
+            if (toggle) toggleOrderDetails(toggle);
+        });
+    }
+
+    function getOrderList() {
+        var list = ordersWrap.querySelector(".boost-order-list");
+        if (!list) {
+            list = document.createElement("div");
+            list.className = "boost-order-list";
+            ordersWrap.appendChild(list);
+        }
+        return list;
+    }
+
     /* ---------- inject new order row (no reload) ---------- */
     function addOrderRow(o) {
-        var wrap = document.getElementById("ordersWrap");
         var empty = document.getElementById("noOrders");
         if (empty) empty.remove();
 
-        if (!wrap) {
-            var container = document.querySelector(".boost-container");
-            wrap = document.createElement("div");
-            wrap.className = "sessions-wrap";
-            wrap.id = "ordersWrap";
-            wrap.innerHTML = '<div class="sessions-head"><h3 class="sessions-title"><span class="live-dot"></span> Recent Boost Orders</h3><a href="{% url "orders" %}" class="boost-view-all">View all <i class="fa-solid fa-arrow-right"></i></a></div>';
-            container.appendChild(wrap);
-        }
-
-        var row = document.createElement("div");
+        var list = getOrderList();
+        var row = document.createElement("article");
         row.className = "boost-order-row";
         row.dataset.orderId = o.id;
         row.dataset.open = "1";
+
+        var glyph = document.createElement("span");
+        glyph.className = "boost-order-glyph";
+        glyph.setAttribute("aria-hidden", "true");
+        glyph.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i>';
 
         var main = document.createElement("div");
         main.className = "boost-order-main";
@@ -498,8 +668,27 @@ function boostInit() {
         meta.textContent = parseInt(o.quantity, 10).toLocaleString() +
             " units · " + (o.link || "").slice(0, 35);
 
+        var details = document.createElement("div");
+        details.className = "boost-order-details";
+        details.id = "boost-order-details-" + o.id;
+        details.hidden = true;
+
+        var orderNo = document.createElement("span");
+        orderNo.className = "mono";
+        orderNo.textContent = "Order #" + o.id;
+
+        details.appendChild(orderNo);
+        if (o.link) {
+            var openLink = document.createElement("a");
+            openLink.href = o.link;
+            openLink.target = "_blank";
+            openLink.rel = "noopener noreferrer";
+            openLink.textContent = "Open target link";
+            details.appendChild(openLink);
+        }
         main.appendChild(svc);
         main.appendChild(meta);
+        main.appendChild(details);
 
         var side = document.createElement("div");
         side.className = "boost-order-side";
@@ -515,20 +704,23 @@ function boostInit() {
             minimumFractionDigits: 2
         });
 
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "boost-order-toggle";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", details.id);
+        toggle.setAttribute("aria-label", "Show details for order " + o.id);
+        toggle.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+
         side.appendChild(badge);
         side.appendChild(price);
-
+        side.appendChild(toggle);
+        row.appendChild(glyph);
         row.appendChild(main);
         row.appendChild(side);
+        list.insertBefore(row, list.firstElementChild);
 
-        var firstRow = wrap.querySelector(".boost-order-row");
-        if (firstRow) {
-            wrap.insertBefore(row, firstRow);
-        } else {
-            wrap.appendChild(row);
-        }
-
-        Array.prototype.slice.call(wrap.querySelectorAll(".boost-order-row"))
+        Array.prototype.slice.call(list.querySelectorAll(".boost-order-row"))
             .slice(2)
             .forEach(function (oldRow) { oldRow.remove(); });
 
@@ -568,6 +760,7 @@ function boostInit() {
     }
 
     document.querySelectorAll(".boost-order-row").forEach(pollRow);
+    resetServiceUI();
 }
 
 /* Choices.js + toast.js load at the bottom of dashboard_base.html,
