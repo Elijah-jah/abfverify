@@ -281,8 +281,16 @@ html.light .orders-page,
 }
 
 .mp-otp strong{
-    color: var(--orders-blue);
+    color: var(--orders-text);
     letter-spacing: 0.02em;
+}
+
+body.light .mp-detail span,
+body.light .mp-format,
+body.light .mp-otp strong:not(.mp-otp-none),
+body.light .mpm-box-text,
+body.light .mpm-otp strong{
+    color: var(--orders-blue);
 }
 
 .mp-otp-none{
@@ -627,6 +635,7 @@ html.light .orders-page,
     object-fit: cover;
     border-radius: 18px;
     background: var(--orders-card-2);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
 }
 
 .mpm-icon{
@@ -970,6 +979,22 @@ html.light .orders-page,
         font-size: 12px;
     }
 
+    .mp-name{
+        font-size: 14px;
+    }
+
+    .mp-detail,
+    .mp-otp,
+    .mp-format{
+        font-size: 12px;
+    }
+
+    .mp-otp-label,
+    .mp-tap,
+    .mp-date{
+        font-size: 12px;
+    }
+
     .mp-row{
         flex-wrap: wrap;
         gap: 12px;
@@ -1002,8 +1027,32 @@ html.light .orders-page,
     }
 
     .mp-modal{
-        padding: 25px 16px 17px;
+        padding: 24px 16px 17px;
         border-radius: 20px;
+    }
+
+    .mpm-visual,
+    .mpm-image,
+    .mpm-icon{
+        width: 64px;
+        height: 64px;
+    }
+
+    .mpm-title{
+        font-size: 17px;
+    }
+
+    .mpm-desc,
+    .mpm-box-text{
+        font-size: 12px;
+    }
+
+    .mpm-otp strong{
+        font-size: 15px;
+    }
+
+    .mpm-format-val{
+        font-size: 10px;
     }
 
     .mpm-meta{

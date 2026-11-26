@@ -8,7 +8,7 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/orders.css' %}?v=5">
 
 <div class="orders-page">
 
@@ -400,11 +400,17 @@
            Numbers and boosts always use their Font Awesome icons. */
         var image = d("image");
         if (type === "log" && image) {
+            mpmImage.onerror = function () {
+                mpmImage.hidden = true;
+                mpmIcon.hidden = false;
+                setIcon(mpmIcon, TYPE_ICON[type]);
+            };
             mpmImage.src = image;
             mpmImage.alt = d("name");
             mpmImage.hidden = false;
             mpmIcon.hidden = true;
         } else {
+            mpmImage.onerror = null;
             mpmImage.removeAttribute("src");
             mpmImage.alt = "";
             mpmImage.hidden = true;

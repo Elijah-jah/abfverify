@@ -231,8 +231,6 @@ def orders_view(request):
         },
     )
 
-
-
 @login_required
 def sms_view(request):
 
