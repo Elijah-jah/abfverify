@@ -42,7 +42,23 @@
              data-date="{{ o.created_at|date:'M j, Y · H:i' }}"
              data-status="{{ o.status }}"
              data-order-id="{{ o.order_id|default:'' }}"
-             data-image="{{ o.image_url|default:o.product_image|default:'' }}"
+             {% if o.type == 'log' %}
+                 {% if o.image_url %}
+             data-image="{{ o.image_url }}"
+                 {% elif o.product_image %}
+             data-image="{{ o.product_image }}"
+                 {% elif o.image %}
+             data-image="{{ o.image.url }}"
+                 {% elif o.product.image %}
+             data-image="{{ o.product.image.url }}"
+                 {% elif o.log.image %}
+             data-image="{{ o.log.image.url }}"
+                 {% else %}
+             data-image=""
+                 {% endif %}
+             {% else %}
+             data-image=""
+             {% endif %}
              data-format="{{ o.format_string|default:o.uid }}"
              data-format-label="{{ o.format_labels|default:'UID | PASSWORD | EMAIL PASSWORD | 2FA | RECOVERY EMAIL' }}"
              data-desc="{{ o.description|default:'' }}"
@@ -392,8 +408,8 @@
 
         modalCard.className = "mp-modal mp-modal--" + type;
 
-        /* Logs use the product image when the backend provides image_url/product_image.
-           Numbers and boosts always use their type icons. */
+        /* Logs use the product image rendered from the database when available.
+           Numbers and boosts always use their Bootstrap icons. */
         var image = d("image");
         if (type === "log" && image) {
             mpmImage.src = image;
