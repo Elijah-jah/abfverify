@@ -108,43 +108,30 @@ def cancel_order_view(request):
 
 @login_required
 def get_log_product_image_url(log_purchase):
-    """Return the saved product image URL for a log purchase, if available."""
-    candidates = []
+    """Return the LogProduct image for a purchase, using the same product data
+    shown on the services page."""
+    log_item = getattr(log_purchase, "log_item", None)
+    product = getattr(log_item, "product", None)
+    image = getattr(product, "image", None)
 
-    # Try common product relations first. Use whichever one exists in your model.
-    for relation_name in ("product", "log", "group"):
-        relation = getattr(log_purchase, relation_name, None)
-        if relation:
-            candidates.append(relation)
+    if not image:
+        return ""
 
-    # Also check the LogPurchase object itself in case the image is saved there.
-    candidates.append(log_purchase)
-
-    image_fields = ("image", "product_image", "logo", "photo")
-
-    for item in candidates:
-        # Some views/models may already expose a direct image URL.
-        direct_url = getattr(item, "image_url", None)
-        if direct_url:
-            return str(direct_url)
-
-        for field_name in image_fields:
-            image = getattr(item, field_name, None)
-            if not image:
-                continue
-
-            try:
-                return image.url
-            except (AttributeError, ValueError, OSError):
-                return str(image)
-
-    return ""
+    try:
+        return image.url
+    except (AttributeError, ValueError, OSError):
+        return ""
 
 
 @login_required
 def orders_view(request):
     user_orders = Order.objects.filter(user=request.user).order_by("-created_at")
-    log_purchases = LogPurchase.objects.filter(user=request.user).order_by("-created_at")
+    log_purchases = (
+        LogPurchase.objects
+        .filter(user=request.user)
+        .select_related("log_item", "log_item__product")
+        .order_by("-created_at")
+    )
     boost_orders = BoostOrder.objects.filter(user=request.user).order_by("-created_at")
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
 
@@ -182,6 +169,8 @@ def orders_view(request):
     # ---- Log purchases ----
     # format_labels is snapshotted on LogPurchase at buy time, so the
     # details card shows the format the log group actually had.
+    # image_url comes from the purchased item's LogProduct, matching the
+    # product image rendered on the services page.
     for lp in log_purchases:
         purchases.append({
             "type": "log",
@@ -230,6 +219,7 @@ def orders_view(request):
             "user_wallet": wallet,
         },
     )
+
 
 @login_required
 def sms_view(request):
