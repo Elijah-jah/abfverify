@@ -34,7 +34,7 @@ Dashboard
         <p class="dash-date">{% now "l, j F Y" %}</p>
     </div>
 
-    <a href="{% url 'sms' %}" class="dash-head-btn">
+    <a target="_self" href="{% url 'sms' %}" class="dash-head-btn">
         <i class="fa-solid fa-plus"></i>
         Get Number
     </a>
@@ -44,7 +44,7 @@ Dashboard
 <!-- SERVICES STRIP -->
 <div class="dash-services">
 
-    <a href="{% url 'sms' %}" class="dash-svc">
+    <a target="_self" href="{% url 'sms' %}" class="dash-svc">
         <span class="dash-svc-icon svc-blue">
             <i class="fa-solid fa-sim-card"></i>
         </span>
@@ -55,7 +55,7 @@ Dashboard
         <i class="fa-solid fa-chevron-right dash-svc-arrow"></i>
     </a>
 
-    <a href="{% url 'services' %}" class="dash-svc">
+    <a target="_self" href="{% url 'services' %}" class="dash-svc">
         <span class="dash-svc-icon svc-violet">
             <i class="fa-solid fa-box-archive"></i>
         </span>
@@ -67,7 +67,7 @@ Dashboard
     </a>
 
     <!-- NEW: Boost Accounts -->
-    <a href="{% url 'boost' %}" class="dash-svc">
+    <a target="_self" href="{% url 'boost' %}" class="dash-svc">
         <span class="dash-svc-icon svc-rocket">
             <i class="fa-solid fa-rocket"></i>
         </span>
@@ -79,7 +79,7 @@ Dashboard
     </a>
 
     <!-- NEW: Gift Sending -->
-    <a href="{% url 'gift_sending' %}" class="dash-svc">
+    <a target="_self" href="{% url 'gift_sending' %}" class="dash-svc">
         <span class="dash-svc-icon svc-gift">
             <i class="fa-solid fa-gift"></i>
         </span>
@@ -104,7 +104,7 @@ Dashboard
         <p class="wallet-hero-note">Top up once — spend on numbers, logs &amp; boosts.</p>
     </div>
 
-    <a href="{% url 'wallet' %}" class="wallet-hero-btn">
+    <a target="_self" href="{% url 'wallet' %}" class="wallet-hero-btn">
         <i class="fa-solid fa-plus"></i>
         Fund Wallet
     </a>
@@ -116,7 +116,7 @@ Dashboard
 
     <div class="dash-card-head">
         <h5><i class="fa-solid fa-receipt"></i> Recent Transactions</h5>
-        <a href="{% url 'transactions' %}" class="dash-viewall">View all</a>
+        <a target="_self" href="{% url 'transactions' %}" class="dash-viewall">View all</a>
     </div>
 
     {% for tx in recent_transactions %}
@@ -152,7 +152,7 @@ Dashboard
     <div class="dash-empty">
         <i class="fa-solid fa-receipt"></i>
         <p>No transactions yet.</p>
-        <a href="{% url 'wallet' %}" class="dash-empty-btn">Fund wallet</a>
+        <a target="_self" href="{% url 'wallet' %}" class="dash-empty-btn">Fund wallet</a>
     </div>
     {% endfor %}
 
@@ -190,7 +190,7 @@ Dashboard
         </div>
 
         <div class="ref-modal-actions">
-            <a href="{% url 'settings' %}" class="ref-btn ref-btn-primary">
+            <a target="_self" href="{% url 'settings' %}" class="ref-btn ref-btn-primary">
                 Go to Settings to view more
             </a>
             <button type="button" class="ref-btn ref-btn-ghost" data-ref-dismiss>
