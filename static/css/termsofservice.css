@@ -3,6 +3,7 @@
     --grad: linear-gradient(135deg, #38bdf8, #818cf8);
     --grad-soft: rgba(56, 189, 248, 0.10);
     --grad-line: rgba(56, 189, 248, 0.22);
+    --accent-rgb: 56, 189, 248;
 }
 
 /* ===============================
@@ -28,11 +29,12 @@ body.light{
     --text: #0f172a;
     --muted: #64748b;
     --border: #e2e8f0;
-    --accent: #0ea5e9;
+    --accent: #2563eb;
+    --accent-rgb: 37, 99, 235;
 
-    --grad: linear-gradient(135deg, #0ea5e9, #6366f1);
-    --grad-soft: rgba(14, 165, 233, 0.08);
-    --grad-line: rgba(14, 165, 233, 0.22);
+    --grad: linear-gradient(135deg, #2563eb, #1d4ed8);
+    --grad-soft: rgba(37, 99, 235, 0.08);
+    --grad-line: rgba(37, 99, 235, 0.22);
 }
 
 /* ===============================
@@ -131,7 +133,7 @@ body{
     object-fit: contain;
     flex-shrink: 0;
 
-    filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.25));
+    filter: drop-shadow(0 6px 16px rgba(var(--accent-rgb), 0.25));
 }
 
 .logo-section h2{
@@ -202,7 +204,7 @@ body{
     font-weight: 600;
     white-space: nowrap;
 
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.25);
 
     transition: filter 0.25s ease, transform 0.25s ease;
 }
