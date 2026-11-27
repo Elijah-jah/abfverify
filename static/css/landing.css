@@ -1,8 +1,8 @@
 :root{
     /* gradient accent — panel language */
-    --grad: linear-gradient(135deg, #38bdf8, #818cf8);
-    --grad-soft: rgba(56, 189, 248, 0.12);
-    --grad-line: rgba(56, 189, 248, 0.28);
+    --grad: linear-gradient(135deg, #2563eb, #1d4ed8);
+    --grad-soft: rgba(37, 99, 235, 0.12);
+    --grad-line: rgba(37, 99, 235, 0.28);
 
     /* DARK MODE (default) */
     --bg: #0f172a;
@@ -11,13 +11,13 @@
     --muted: #9ca3af;
     --border: #1f2937;
     --shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
-    --accent: #38bdf8;
+    --accent: #2563eb;
 }
 
 body.light, html.pre-light body, html.pre-light{
-    --grad: linear-gradient(135deg, #0ea5e9, #6366f1);
-    --grad-soft: rgba(14, 165, 233, 0.10);
-    --grad-line: rgba(14, 165, 233, 0.28);
+    --grad: linear-gradient(135deg, #2563eb, #1d4ed8);
+    --grad-soft: rgba(37, 99, 235, 0.10);
+    --grad-line: rgba(37, 99, 235, 0.28);
 
     --bg: #f8fafc;
     --surface: #ffffff;
@@ -25,7 +25,23 @@ body.light, html.pre-light body, html.pre-light{
     --muted: #64748b;
     --border: #e2e8f0;
     --shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
-    --accent: #0ea5e9;
+    --accent: #2563eb;
+}
+
+/* The pre-paint light class must not lock the page into light mode
+   after the user switches back to dark. */
+html.pre-light body.dark{
+    --grad: linear-gradient(135deg, #2563eb, #1d4ed8);
+    --grad-soft: rgba(37, 99, 235, 0.12);
+    --grad-line: rgba(37, 99, 235, 0.28);
+
+    --bg: #0f172a;
+    --surface: #111827;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #1f2937;
+    --shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+    --accent: #2563eb;
 }
 
 /* ===============================
@@ -150,7 +166,7 @@ body.light .navbar-toggler-icon{
     border-radius: 12px;
     padding: 12px 26px;
     font-weight: 600;
-    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     transition: filter 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -158,7 +174,7 @@ body.light .navbar-toggler-icon{
     background: var(--grad);
     filter: brightness(1.1);
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(56, 189, 248, 0.34);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
     color: #fff;
 }
 
@@ -213,7 +229,7 @@ body.light .navbar-toggler-icon{
     align-items: center;
     padding-top: 130px;
     background:
-        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 35%),
         radial-gradient(circle at bottom left, rgba(129, 140, 248, 0.12), transparent 35%);
 }
 
@@ -326,7 +342,7 @@ body.light .navbar-toggler-icon{
     width: 340px;
     height: 340px;
     border-radius: 50%;
-    background: rgba(56, 189, 248, 0.28);
+    background: rgba(37, 99, 235, 0.28);
     filter: blur(80px);
     z-index: 1;
 }
@@ -428,7 +444,7 @@ body.light .navbar-toggler-icon{
 .logs-feature:hover{
     transform: translateY(-8px);
     border-color: var(--grad-line);
-    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
 }
 
 .logs-feature-icon{
@@ -448,7 +464,7 @@ body.light .navbar-toggler-icon{
 
     margin-bottom: 20px;
 
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.30);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);
 }
 
 .logs-feature h4{
@@ -579,7 +595,7 @@ body.light .navbar-toggler-icon{
 
 .why-section{
     background:
-        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.08), transparent 40%);
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.08), transparent 40%);
 }
 
 .feature-card{
@@ -597,7 +613,7 @@ body.light .navbar-toggler-icon{
 .feature-card:hover{
     transform: translateY(-8px);
     border-color: var(--grad-line);
-    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.15);
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
 }
 
 .feature-icon{
@@ -617,7 +633,7 @@ body.light .navbar-toggler-icon{
 
     font-size: 1.7rem;
 
-    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.30);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.30);
 }
 
 .feature-card h4{
@@ -776,7 +792,7 @@ body.light .navbar-toggler-icon{
 
     padding: 80px 25px;
 
-    box-shadow: 0 25px 60px rgba(56, 189, 248, 0.35);
+    box-shadow: 0 25px 60px rgba(37, 99, 235, 0.35);
 
     position: relative;
     overflow: hidden;
@@ -978,7 +994,7 @@ body.light .navbar-toggler-icon{
     align-items: center;
     justify-content: center;
 
-    box-shadow: 0 12px 25px rgba(56, 189, 248, 0.35);
+    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.35);
 
     opacity: 0;
     visibility: hidden;
@@ -1020,6 +1036,12 @@ body.light .navbar-toggler-icon{
 
     section{
         padding: 64px 0;
+    }
+
+    /* Bootstrap's g-5 negative row margins otherwise push the body
+       12px past a 375px viewport. */
+    .offer-section .row.g-5{
+        --bs-gutter-x: 0;
     }
 
     .hero-section{
@@ -1106,10 +1128,17 @@ body.light .navbar-toggler-icon{
     border-top: 1px solid var(--border);
 }
 
-/* rocket-gradient icon variant for boost cards */
-.logs-feature-icon.boost-icon{
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
-    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.30);
+/* blue-gradient icon variants for boost and gift cards */
+.logs-feature-icon.boost-icon,
+.logs-feature-icon.gift-icon{
+    background: var(--grad);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);
+}
+
+.gifts-section{
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
 }
 
 /* =========================================================
@@ -1132,7 +1161,7 @@ body.light .navbar-toggler-icon{
     width: 340px;
     height: 340px;
     border-radius: 50%;
-    background: rgba(56, 189, 248, 0.28);
+    background: rgba(37, 99, 235, 0.28);
     filter: blur(80px);
     z-index: 1;
 }
