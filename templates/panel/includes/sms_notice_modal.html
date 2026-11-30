@@ -110,8 +110,8 @@ body.light .sms-notice-modal {
 .sms-notice-box {
     width: 100%;
     max-width: 430px;
-    max-height: calc(100vh - 2rem);
-    max-height: calc(100dvh - 2rem);
+    max-height: min(85vh, 640px);
+    max-height: min(85dvh, 640px);
     display: flex;
     flex-direction: column;
     background: var(--sn-card);
@@ -267,13 +267,13 @@ body.light .sms-notice-modal {
 
 /* ---- responsive ---- */
 @media (max-width: 576px) {
-    .sms-notice-modal { padding: .65rem; }
-    .sms-notice-box { border-radius: 16px; }
-    .sms-notice-header { padding: 1.15rem 1.1rem .9rem; }
+    .sms-notice-modal { padding: 1.5rem; }
+    .sms-notice-box { border-radius: 16px; max-height: 80vh; max-height: 80dvh; }
+    .sms-notice-header { padding: 1rem 1rem .8rem; }
     .sms-notice-header h2 { font-size: 1.12rem; }
-    .sms-notice-body { padding: 1rem .95rem .3rem; }
-    .sms-notice-actions { padding: .45rem .95rem 1rem; }
-    .sn-list li { font-size: .84rem; }
+    .sms-notice-body { padding: .9rem .85rem .25rem; }
+    .sms-notice-actions { padding: .45rem .85rem .95rem; }
+    .sn-list li { padding: .5rem .6rem; font-size: .83rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sms-notice-modal,

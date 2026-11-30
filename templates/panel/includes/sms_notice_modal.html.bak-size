@@ -1,0 +1,327 @@
+{% load static %}
+
+{% if show_sms_notice %}
+<!-- ================= BUY NUMBER NOTICE MODAL (2-hour cycle) ================= -->
+<div class="sms-notice-modal" id="smsNoticeModal" role="dialog" aria-modal="true" aria-labelledby="smsNoticeTitle">
+    <div class="sms-notice-box">
+
+        <div class="sms-notice-header">
+            <div class="sms-notice-icon-wrap">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2 id="smsNoticeTitle">Important Notice</h2>
+            <p class="sms-notice-sub">Read before purchase!</p>
+        </div>
+
+        <div class="sms-notice-body">
+            <p class="sn-lead">
+                To avoid issues when purchasing and registering numbers,
+                kindly follow these instructions:
+            </p>
+
+            <ul class="sn-list">
+                <li>
+                    <span class="sn-num">1</span>
+                    <span>Connect a <strong>PAID VPN</strong> to the country of the number you want to purchase (USA number = USA VPN, UK number = UK VPN, etc.).</span>
+                </li>
+                <li>
+                    <span class="sn-num">2</span>
+                    <span>Clear your WhatsApp cache and app data before registering another number.</span>
+                </li>
+                <li>
+                    <span class="sn-num">3</span>
+                    <span>Uninstall and reinstall WhatsApp before using a new number.</span>
+                </li>
+                <li>
+                    <span class="sn-num">4</span>
+                    <span><strong>DO NOT SYNC TOO MANY CONTACTS</strong> to your WhatsApp. Avoid uploading large contact lists, as this may affect app performance.</span>
+                </li>
+                <li>
+                    <span class="sn-num">5</span>
+                    <span>Always ensure your VPN country matches your selected number's country.</span>
+                </li>
+            </ul>
+
+            <p class="sn-warning">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Failure to follow these guidelines may lead to registration problems.</span>
+            </p>
+
+            <p class="sn-thanks">Thank you for choosing ABF Verify! ❤️</p>
+        </div>
+
+        <div class="sms-notice-actions">
+            <form action="{% url 'dismiss_sms_notice' %}" method="post" class="sn-dismiss-form" id="smsNoticeDismissForm">
+                {% csrf_token %}
+                <button type="submit" class="sn-btn sn-gotit" id="smsNoticeGotItBtn">
+                    Got it, thanks!
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<style>
+/* ===== buy-number notice: dark default, body.light = light theme ===== */
+.sms-notice-modal {
+    --sn-card: #111827;
+    --sn-text: #e5e7eb;
+    --sn-muted: #9ca3af;
+    --sn-border: #1f2937;
+    --sn-soft: rgba(255, 255, 255, .04);
+    --sn-grad: linear-gradient(135deg, #38bdf8, #818cf8);
+    --sn-num-bg: rgba(56, 189, 248, .16);
+    --sn-num-fg: #7dd3fc;
+    --sn-warn-bg: rgba(251, 191, 36, .10);
+    --sn-warn-bd: rgba(251, 191, 36, .30);
+    --sn-warn-fg: #fcd34d;
+}
+body.light .sms-notice-modal {
+    --sn-card: #ffffff;
+    --sn-text: #0f172a;
+    --sn-muted: #64748b;
+    --sn-border: #e2e8f0;
+    --sn-soft: #f8fafc;
+    --sn-grad: linear-gradient(135deg, #0ea5e9, #6366f1);
+    --sn-num-bg: rgba(14, 165, 233, .12);
+    --sn-num-fg: #0284c7;
+    --sn-warn-bg: #fffbeb;
+    --sn-warn-bd: #fde68a;
+    --sn-warn-fg: #b45309;
+}
+
+.sms-notice-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(2, 6, 23, .72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+}
+.sms-notice-modal.show { opacity: 1; visibility: visible; }
+
+.sms-notice-box {
+    width: 100%;
+    max-width: 430px;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    display: flex;
+    flex-direction: column;
+    background: var(--sn-card);
+    border: 1px solid var(--sn-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    overflow: hidden;
+    transform: scale(.92);
+    transition: transform .3s ease;
+}
+.sms-notice-modal.show .sms-notice-box { transform: scale(1); }
+
+/* ---- header ---- */
+.sms-notice-header {
+    flex: 0 0 auto;
+    background: var(--sn-grad);
+    color: #fff;
+    text-align: center;
+    padding: 1.35rem 1.4rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.sms-notice-icon-wrap {
+    width: 52px;
+    height: 52px;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .65rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.sms-notice-icon-wrap i { font-size: 1.35rem; color: #fff; }
+.sms-notice-header h2 {
+    margin: 0;
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+.sms-notice-sub {
+    margin: .3rem 0 0;
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    opacity: .92;
+}
+
+/* ---- body (scrolls when tall) ---- */
+.sms-notice-body {
+    padding: 1.15rem 1.25rem .4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.sn-lead {
+    margin: 0 0 .8rem;
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--sn-muted);
+}
+
+.sn-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+}
+.sn-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .6rem .7rem;
+    background: var(--sn-soft);
+    border: 1px solid var(--sn-border);
+    border-radius: 11px;
+    font-size: .86rem;
+    line-height: 1.5;
+    color: var(--sn-text);
+}
+.sn-num {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin-top: .05rem;
+    border-radius: 7px;
+    background: var(--sn-num-bg);
+    color: var(--sn-num-fg);
+    font-size: .74rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.sn-list strong { font-weight: 700; }
+
+.sn-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    margin: .85rem 0 0;
+    padding: .65rem .75rem;
+    background: var(--sn-warn-bg);
+    border: 1px solid var(--sn-warn-bd);
+    border-radius: 11px;
+    font-size: .84rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--sn-warn-fg);
+}
+.sn-warning i { flex: 0 0 auto; margin-top: .15rem; }
+
+.sn-thanks {
+    margin: .9rem 0 .4rem;
+    text-align: center;
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--sn-text);
+}
+
+/* ---- actions ---- */
+.sms-notice-actions {
+    flex: 0 0 auto;
+    padding: .5rem 1.25rem 1.2rem;
+}
+.sn-dismiss-form { display: block; width: 100%; margin: 0; }
+.sn-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .85rem;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: filter .2s ease, transform .2s ease;
+}
+.sn-gotit {
+    background: var(--sn-grad);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, .25);
+}
+.sn-gotit:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.sn-gotit:disabled { opacity: .7; cursor: default; transform: none; }
+
+/* ---- responsive ---- */
+@media (max-width: 576px) {
+    .sms-notice-modal { padding: .65rem; }
+    .sms-notice-box { border-radius: 16px; }
+    .sms-notice-header { padding: 1.15rem 1.1rem .9rem; }
+    .sms-notice-header h2 { font-size: 1.12rem; }
+    .sms-notice-body { padding: 1rem .95rem .3rem; }
+    .sms-notice-actions { padding: .45rem .95rem 1rem; }
+    .sn-list li { font-size: .84rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sms-notice-modal,
+    .sms-notice-box,
+    .sn-btn { transition: none; }
+}
+</style>
+
+<script>
+(function () {
+    "use strict";
+
+    var m = document.getElementById('smsNoticeModal');
+    var dismissForm = document.getElementById('smsNoticeDismissForm');
+    var gotItBtn = document.getElementById('smsNoticeGotItBtn');
+    if (!m || !dismissForm) return;
+
+    var dismissed = false;
+
+    function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        m.classList.remove('show');
+        var formData = new FormData(dismissForm);
+        formData.append('ajax', '1');
+        fetch(dismissForm.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            keepalive: true
+        }).catch(function () { /* offline - timer simply runs again next visit */ });
+    }
+
+    setTimeout(function () { m.classList.add('show'); }, 300);
+
+    /* any close path (button, overlay tap, Escape) counts as seen,
+       so the popup comes back after 2 hours - not on every visit */
+    dismissForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (gotItBtn) gotItBtn.disabled = true;
+        dismiss();
+    });
+    m.addEventListener('click', function (e) {
+        if (e.target === m) dismiss();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') dismiss();
+    });
+})();
+</script>
+{% endif %}
