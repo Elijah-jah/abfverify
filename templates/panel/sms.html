@@ -10,6 +10,12 @@
 
 <link rel="stylesheet" href="{% static 'css/sms.css' %}?v=2">
 
+<!-- ================= BUY NUMBER NOTICE POPUP (2-hour dismiss cycle) ================= -->
+{% if show_sms_notice %}
+{% include 'panel/includes/sms_notice_modal.html' %}
+{% endif %}
+
+
 <div class="sms-container" data-cancel-url="{% url 'cancel_order' %}" data-csrf="{{ csrf_token }}">
 
     <!-- HEADER -->

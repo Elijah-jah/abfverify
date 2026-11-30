@@ -383,6 +383,19 @@ def sms_view(request):
         messages.success(request, "Virtual number reserved. You will only be charged if SMS is received.")
         return redirect("sms")
 
+    # ---- POPUP NOTICE LOGIC (buy number page) ----
+    # Shows on first visit / after login (new session). Once dismissed,
+    # stays hidden for 2 hours, then shows again on the next visit.
+    show_sms_notice = True
+    sms_notice_dismissed = request.session.get("sms_notice_dismissed_ts")
+    if sms_notice_dismissed:
+        try:
+            if timezone.now().timestamp() - float(sms_notice_dismissed) < 2 * 60 * 60:
+                show_sms_notice = False
+        except (ValueError, TypeError):
+            show_sms_notice = True
+    # ---- END POPUP NOTICE LOGIC ----
+
     # Load all active orders (waiting + received)
     active_orders = (
         Order.objects.filter(
@@ -398,6 +411,7 @@ def sms_view(request):
         {
             "user_wallet": wallet,
             "active_orders": active_orders,
+            "show_sms_notice": show_sms_notice,
         },
     )
 # ==========================
@@ -808,6 +822,23 @@ def dismiss_notice(request):
             return JsonResponse({"success": True})
 
     return redirect('services')
+
+
+@login_required
+def dismiss_sms_notice(request):
+    """Called when the user closes the Buy Number popup.
+    Stores the dismiss time so the notice reappears after 2 hours."""
+    if request.method == 'POST':
+        request.session['sms_notice_dismissed_ts'] = timezone.now().timestamp()
+
+        # AJAX dismiss - no page reload
+        if (
+            request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            or request.POST.get("ajax") == "1"
+        ):
+            return JsonResponse({"success": True})
+
+    return redirect('sms')
 
 
 # ==========================

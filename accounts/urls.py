@@ -17,6 +17,7 @@ urlpatterns = [
     path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
     path("terms-of-service/", views.terms_of_service, name="terms_of_service"),
     path('dismiss-notice/', views.dismiss_notice, name='dismiss_notice'),
+    path('dismiss-sms-notice/', views.dismiss_sms_notice, name='dismiss_sms_notice'),
     path('429/', views.ratelimited_error, name='ratelimit_error'),
     path('password-reset/', views.forgot_password_view, name='password_reset'),
     path('password-reset/done/', views.reset_email_sent_view, name='password_reset_done'),
