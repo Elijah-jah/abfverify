@@ -309,3 +309,23 @@ def pocketfi_webhook(request):
 
     print(f"POCKETFI WEBHOOK: credited {wallet.user.email} ₦{amount}")
     return JsonResponse({"status": "success"}, status=200)
+
+@login_required
+def generate_crypto_address(request):
+    """
+    Placeholder until the PayMonetra integration goes live.
+    For now: bounce the user back with a 'coming soon' notice so the
+    wallet page stops 500-ing. Replace the body with the real
+    PayMonetra call once your account is verified and they enable
+    the dedicated-address feature.
+    """
+    wallet = Wallet.objects.filter(user=request.user).first()
+
+    if wallet and wallet.crypto_address:
+        return redirect("wallet")
+
+    messages.info(
+        request,
+        "Crypto deposits are being set up — please check back soon."
+    )
+    return redirect("wallet")
