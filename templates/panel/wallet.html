@@ -15,10 +15,10 @@
     <!-- HEADER -->
     <div class="wallet-head">
         <div class="wallet-head-text">
-            <span class="eyebrow">WALLET</span>
-            <h2>Fund your wallet</h2>
+            <span class="eyebrow"><i class="fa-solid fa-bolt"></i> ABFVERIFY</span>
+            <h2>Fund Wallet</h2>
             <p class="wallet-subtitle">
-                Top up once, then buy virtual numbers and logs instantly.
+                Choose a payment method and follow the instructions below.
             </p>
         </div>
     </div>
@@ -29,7 +29,7 @@
         <div class="wallet-hero-inner">
             <div class="wallet-hero-left">
                 <span class="hero-label"><i class="fa-solid fa-wallet"></i> Current Balance</span>
-                <span class="hero-amount">₦{{ wallet.balance|floatformat:2|intcomma }}</span>
+                <span class="hero-amount">&#8358;{{ wallet.balance|floatformat:2|intcomma }}</span>
                 <span class="hero-hint">Instantly available for purchases</span>
             </div>
             <div class="wallet-hero-icon">
@@ -38,110 +38,251 @@
         </div>
     </div>
 
-    {% if wallet.virtual_account_number %}
-    <!-- DEDICATED ACCOUNT — big, obvious card -->
-    <div class="va-section">
+    <!-- PAYMENT METHODS -->
+    <div class="pay-methods">
 
-        <div class="va-head">
-            <h3><i class="fa-solid fa-building-columns"></i> Your Dedicated Bank Account</h3>
-            <p>Transfer money from any bank app to this account.
-               Your wallet is credited automatically — usually within 1 minute.</p>
-        </div>
-
-        <div class="va-card">
-            <div class="va-top">
-                <div class="va-brand">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>ABFverify Dedicated Account</span>
+        <!-- 1. LOCAL BANK TRANSFER -->
+        <div class="pm-card" onclick="openPayModal('bank')">
+            <div class="pm-top">
+                <div class="pm-icon pm-icon-bank"><i class="fa-solid fa-building-columns"></i></div>
+                <div class="pm-names">
+                    <h3>Local Bank Transfer</h3>
+                    <p>Via PocketFi</p>
                 </div>
-                <span class="va-badge">Auto Credit</span>
+                {% if wallet.virtual_account_number %}
+                <span class="pm-badge pm-badge-active"><i class="fa-solid fa-check"></i> Active</span>
+                {% else %}
+                <span class="pm-badge pm-badge-warn"><i class="fa-solid fa-circle-exclamation"></i> Setup Required</span>
+                {% endif %}
             </div>
-
-            <div class="va-number-row">
-                <span class="va-number" id="vaNumber">{{ wallet.virtual_account_number }}</span>
-                <button type="button" class="va-copy" onclick="copyVA(this)">
-                    <i class="fa-regular fa-copy"></i> Copy
-                </button>
-            </div>
-
-            <div class="va-meta">
-                <div class="va-meta-item">
-                    <span class="va-meta-label">Bank</span>
-                    <span class="va-meta-value">{{ wallet.virtual_bank_name|title }}</span>
-                </div>
-                <div class="va-divider"></div>
-                <div class="va-meta-item">
-                    <span class="va-meta-label">Account Name</span>
-                    <span class="va-meta-value">{{ wallet.virtual_account_name }}</span>
-                </div>
+            <div class="pm-foot">
+                {% if wallet.virtual_account_number %}
+                <span class="pm-state ok"><i class="fa-solid fa-circle-check"></i> Your dedicated account is ready</span>
+                {% else %}
+                <span class="pm-state">No dedicated account yet &mdash; tap to generate</span>
+                {% endif %}
+                <i class="fa-solid fa-chevron-right pm-chev"></i>
             </div>
         </div>
 
-        <div class="va-supported">
-            <span>Works with every bank:</span>
-            <div class="va-banks">
-                <span>Opay</span><span>GTBank</span><span>Kuda</span><span>Zenith</span>
-                <span>Access</span><span>UBA</span><span>PalmPay</span><span>Moniepoint</span>
+        <!-- 2. CRYPTO PAYMENT -->
+        <div class="pm-card" onclick="openPayModal('crypto')">
+            <div class="pm-top">
+                <div class="pm-icon pm-icon-crypto"><i class="fa-brands fa-bitcoin"></i></div>
+                <div class="pm-names">
+                    <h3>Crypto Payment</h3>
+                    <p>Via PayMonitra</p>
+                </div>
+                {% if wallet.crypto_address %}
+                <span class="pm-badge pm-badge-active"><i class="fa-solid fa-check"></i> Active</span>
+                {% else %}
+                <span class="pm-badge pm-badge-warn"><i class="fa-solid fa-circle-exclamation"></i> Setup Required</span>
+                {% endif %}
+            </div>
+            <div class="pm-foot">
+                {% if wallet.crypto_address %}
+                <span class="pm-state ok"><i class="fa-solid fa-circle-check"></i> Your crypto deposit address is ready</span>
+                {% else %}
+                <span class="pm-state">No deposit address yet &mdash; tap to generate</span>
+                {% endif %}
+                <i class="fa-solid fa-chevron-right pm-chev"></i>
+            </div>
+        </div>
+
+        <!-- 3. BANK CARD (COMING SOON) -->
+        <div class="pm-card" onclick="openPayModal('card')">
+            <div class="pm-top">
+                <div class="pm-icon pm-icon-card"><i class="fa-solid fa-credit-card"></i></div>
+                <div class="pm-names">
+                    <h3>Bank Card Payment</h3>
+                    <p>Visa / Mastercard</p>
+                </div>
+                <span class="pm-badge pm-badge-soon">Coming Soon</span>
+            </div>
+            <div class="pm-foot">
+                <span class="pm-state">Top up your wallet instantly using your debit or credit card.</span>
+                <i class="fa-solid fa-chevron-right pm-chev"></i>
             </div>
         </div>
 
     </div>
-
-    {% else %}
-    <!-- NO ACCOUNT YET -->
-    <div class="va-card va-empty">
-        <div class="va-empty-icon"><i class="fa-solid fa-building-columns"></i></div>
-        <h3>You don't have a dedicated account yet</h3>
-        <p>Add your name and phone number to get a permanent account
-           number for instant wallet funding.</p>
-        <a href="{% url 'add_account_details' %}" class="va-cta">
-            <i class="fa-solid fa-user-plus"></i> Add My Details
-        </a>
-    </div>
-    {% endif %}
-
-    <!-- HOW IT WORKS -->
-    <div class="wallet-steps">
-        <h3>How funding works</h3>
-
-        <div class="steps-grid">
-
-            <div class="step">
-                <div class="step-num">1</div>
-                <div class="step-icon"><i class="fa-solid fa-paper-plane"></i></div>
-                <h4>Make a transfer</h4>
-                <p>Send any amount from your bank app to your dedicated account number above.</p>
-            </div>
-
-            <div class="step">
-                <div class="step-num">2</div>
-                <div class="step-icon"><i class="fa-solid fa-bolt"></i></div>
-                <h4>Auto credit</h4>
-                <p>Your wallet is topped up automatically — usually within 1 minute. No fees.</p>
-            </div>
-
-            <div class="step">
-                <div class="step-num">3</div>
-                <div class="step-icon"><i class="fa-solid fa-cart-shopping"></i></div>
-                <h4>Start buying</h4>
-                <p>Use your balance to buy virtual numbers and logs instantly.</p>
-            </div>
-
-        </div>
-    </div>
-
 </div>
 
+
+<!-- ============ PAYMENT PREVIEW MODAL ============ -->
+<div class="pm-modal" id="payModal" aria-hidden="true">
+    <div class="pm-backdrop" onclick="closePayModal()"></div>
+    <div class="pm-modal-card">
+
+        <button type="button" class="pm-close" onclick="closePayModal()" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- BANK PANEL -->
+        <div class="pm-panel" id="panel-bank">
+            <div class="pm-modal-head">
+                <div class="pm-icon pm-icon-bank"><i class="fa-solid fa-building-columns"></i></div>
+                <h3>Local Bank Transfer</h3>
+                <p>Via PocketFi</p>
+            </div>
+
+            {% if wallet.virtual_account_number %}
+            <div class="pm-success">
+                <i class="fa-solid fa-circle-check"></i> Your dedicated account is ready
+            </div>
+
+            <div class="pm-grid">
+                <div class="pm-cell">
+                    <span class="pm-label">Bank Name</span>
+                    <div class="pm-cell-row">
+                        <span class="pm-value">{{ wallet.virtual_bank_name|title }}</span>
+                        <button type="button" class="pm-copy" onclick="copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="pm-cell">
+                    <span class="pm-label">Account Name</span>
+                    <span class="pm-value">{{ wallet.virtual_account_name }}</span>
+                </div>
+                <div class="pm-cell">
+                    <span class="pm-label">Account Number</span>
+                    <div class="pm-cell-row">
+                        <span class="pm-value mono">{{ wallet.virtual_account_number }}</span>
+                        <button type="button" class="pm-copy" onclick="copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pm-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Transfer money to this account. It will be credited automatically.
+            </div>
+
+            {% else %}
+            <div class="pm-empty">
+                <div class="pm-empty-icon pm-icon-bank"><i class="fa-solid fa-building-columns"></i></div>
+                <h4>You don't have a dedicated account yet</h4>
+                <p>Add your details to get a permanent account number for instant wallet funding.</p>
+                <a href="{% url 'add_account_details' %}" class="pm-cta">
+                    <i class="fa-solid fa-user-plus"></i> Generate Dedicated Account
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- CRYPTO PANEL -->
+        <div class="pm-panel" id="panel-crypto">
+            <div class="pm-modal-head">
+                <div class="pm-icon pm-icon-crypto"><i class="fa-brands fa-bitcoin"></i></div>
+                <h3>Crypto Payment</h3>
+                <p>Via PayMonitra</p>
+            </div>
+
+            {% if wallet.crypto_address %}
+            <div class="pm-success">
+                <i class="fa-solid fa-circle-check"></i> Your crypto deposit address is ready
+            </div>
+
+            <div class="pm-crypto-box">
+                <span class="pm-label">Wallet Address</span>
+                <div class="pm-cell-row">
+                    <span class="pm-value mono wrap">{{ wallet.crypto_address }}</span>
+                    <button type="button" class="pm-copy" onclick="copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+            </div>
+
+            <div class="pm-crypto-box">
+                <span class="pm-label">Network</span>
+                <div class="pm-cell-row">
+                    <span class="pm-value">{{ wallet.crypto_network }}</span>
+                    <button type="button" class="pm-copy" onclick="copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+            </div>
+
+            <div class="pm-supported">
+                <i class="fa-brands fa-ethereum"></i>
+                <span>Supported: BTC, USDT (TRC20, ERC20), ETH</span>
+            </div>
+
+            <div class="pm-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Send only supported cryptocurrencies to this address.
+            </div>
+
+            {% else %}
+            <div class="pm-empty">
+                <div class="pm-empty-icon pm-icon-crypto"><i class="fa-brands fa-bitcoin"></i></div>
+                <h4>No crypto deposit address yet</h4>
+                <p>Generate your permanent deposit address. Any supported crypto sent to it is credited to your wallet automatically.</p>
+                <a href="{% url 'generate_crypto_address' %}" class="pm-cta">
+                    <i class="fa-solid fa-plus"></i> Generate Deposit Address
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- CARD PANEL -->
+        <div class="pm-panel" id="panel-card">
+            <div class="pm-modal-head">
+                <div class="pm-icon pm-icon-card"><i class="fa-solid fa-credit-card"></i></div>
+                <h3>Bank Card Payment</h3>
+                <p>Visa / Mastercard</p>
+            </div>
+            <div class="pm-soon-wrap">
+                <span class="pm-soon-badge">Coming Soon</span>
+            </div>
+            <p class="pm-soon-text">
+                Top up your wallet instantly using your debit or credit card.
+                This payment method is on the way.
+            </p>
+            <div class="pm-soon-brands">
+                <span class="brand-visa">VISA</span>
+                <span class="pm-soon-sep"></span>
+                <span class="brand-mc">
+                    <span class="mc-dot mc-red"></span><span class="mc-dot mc-orange"></span>
+                </span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
 <script>
-function copyVA(btn) {
-    const num = document.getElementById("vaNumber").innerText.trim();
-    navigator.clipboard.writeText(num).then(() => {
-        const old = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-        btn.classList.add("copied");
-        setTimeout(() => {
+/* ---------- Payment method preview modal ---------- */
+function openPayModal(method){
+    document.querySelectorAll('.pm-panel').forEach(function(p){
+        p.classList.remove('show');
+    });
+    document.getElementById('panel-' + method).classList.add('show');
+    var m = document.getElementById('payModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePayModal(){
+    var m = document.getElementById('payModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closePayModal(); }
+});
+
+/* ---------- Generic copy: copies the .pm-value in the same row ---------- */
+function copyRowValue(btn){
+    var row = btn.closest('.pm-cell-row');
+    if(!row) return;
+    var val = row.querySelector('.pm-value').innerText.trim();
+    navigator.clipboard.writeText(val).then(function(){
+        var old = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        btn.classList.add('copied');
+        setTimeout(function(){
             btn.innerHTML = old;
-            btn.classList.remove("copied");
+            btn.classList.remove('copied');
         }, 2000);
     });
 }
