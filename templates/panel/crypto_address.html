@@ -1,0 +1,254 @@
+{% extends "panel/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Generate Deposit Address{% endblock %}
+{% block page_title %}Generate Deposit Address{% endblock %}
+{% block section_title %}Generate Deposit Address{% endblock %}
+
+{% block content %}
+
+<div class="ca-wrap">
+    <div class="ca-card">
+
+        <div class="ca-head">
+            <div class="ca-icon"><i class="fa-brands fa-bitcoin"></i></div>
+            <h2>Generate Your Crypto Deposit Address</h2>
+            <p>Enter your details exactly as they appear on your bank account.
+               We use them to create your permanent USDT (TRC20) deposit address.</p>
+        </div>
+
+        {% if error %}
+        <div class="ca-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" id="caForm" novalidate>
+            {% csrf_token %}
+
+            <div class="ca-field">
+                <label for="caFirst">First Name</label>
+                <input type="text" name="first_name" id="caFirst"
+                       value="{{ first_name }}" placeholder="e.g. Chinedu"
+                       autocomplete="given-name">
+                <span class="ca-err" id="errFirst"></span>
+            </div>
+
+            <div class="ca-field">
+                <label for="caLast">Last Name</label>
+                <input type="text" name="last_name" id="caLast"
+                       value="{{ last_name }}" placeholder="e.g. Okafor"
+                       autocomplete="family-name">
+                <span class="ca-err" id="errLast"></span>
+            </div>
+
+            <div class="ca-field">
+                <label for="caEmail">Email Address <span class="ca-req">*</span></label>
+                <input type="email" name="email" id="caEmail"
+                       value="{{ email }}" placeholder="you@example.com"
+                       required autocomplete="email">
+                <span class="ca-err" id="errEmail"></span>
+            </div>
+
+            <div class="ca-field">
+                <label for="caPhone">Phone <span class="ca-opt">(optional)</span></label>
+                <input type="tel" name="phone" id="caPhone"
+                       value="{{ phone }}" placeholder="08012345678"
+                       maxlength="11" inputmode="numeric" autocomplete="tel">
+                <span class="ca-err" id="errPhone"></span>
+            </div>
+
+            <button type="submit" class="ca-btn" id="caBtn">
+                <i class="fa-solid fa-plus"></i> Generate My Address
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<style>
+.ca-wrap{
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 30px;
+}
+.ca-card{
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--text);
+}
+.ca-head{
+    text-align: center;
+}
+.ca-icon{
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f7931a, #fbbf24);
+    color: #fff;
+    font-size: 26px;
+    box-shadow: 0 10px 22px rgba(247, 147, 26, .35);
+}
+.ca-head h2{
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+.ca-head p{
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.ca-error{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ef4444;
+    background: rgba(239, 68, 68, .1);
+    border: 1px solid rgba(239, 68, 68, .35);
+    padding: 11px 14px;
+    border-radius: 12px;
+}
+.ca-field{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ca-field label{
+    font-size: 13px;
+    font-weight: 600;
+}
+.ca-req{ color: #ef4444; }
+.ca-opt{ color: var(--muted); font-weight: 400; }
+.ca-field input{
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s ease;
+}
+.ca-field input:focus{
+    border-color: var(--brand);
+}
+.ca-field input.invalid{
+    border-color: rgba(239, 68, 68, .6);
+}
+.ca-err{
+    font-size: 12px;
+    color: #ef4444;
+    min-height: 14px;
+}
+.ca-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .32);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.ca-btn:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(124, 58, 237, .4);
+}
+.ca-btn:disabled{
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+</style>
+
+<script>
+(function(){
+    var form  = document.getElementById('caForm');
+    var first = document.getElementById('caFirst');
+    var last  = document.getElementById('caLast');
+    var email = document.getElementById('caEmail');
+    var phone = document.getElementById('caPhone');
+    var btn   = document.getElementById('caBtn');
+
+    function setErr(el, errEl, msg){
+        document.getElementById(errEl).textContent = msg || '';
+        el.classList.toggle('invalid', !!msg);
+    }
+
+    // STRICT letters-only filtering as the user types
+    function lettersOnly(el, errEl){
+        el.addEventListener('input', function(){
+            var clean = this.value.replace(/[^A-Za-z]/g, '');
+            if(clean !== this.value){
+                this.value = clean;
+                setErr(el, errEl, 'Letters only - no numbers or symbols.');
+            } else {
+                setErr(el, errEl, '');
+            }
+        });
+    }
+    lettersOnly(first, 'errFirst');
+    lettersOnly(last, 'errLast');
+
+    // digits only, max 11
+    phone.addEventListener('input', function(){
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+    });
+
+    form.addEventListener('submit', function(e){
+        var ok = true;
+
+        if(!first.value.trim()){ setErr(first, 'errFirst', 'First name is required.'); ok = false; }
+        if(!last.value.trim()){ setErr(last, 'errLast', 'Last name is required.'); ok = false; }
+
+        var em = email.value.trim();
+        if(!em){
+            setErr(email, 'errEmail', 'Email is required.'); ok = false;
+        } else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){
+            setErr(email, 'errEmail', 'Enter a valid email address.'); ok = false;
+        } else {
+            setErr(email, 'errEmail', '');
+        }
+
+        var ph = phone.value.trim();
+        if(ph && !/^\d{11}$/.test(ph)){
+            setErr(phone, 'errPhone', 'Enter an 11-digit phone number.'); ok = false;
+        } else {
+            setErr(phone, 'errPhone', '');
+        }
+
+        if(!ok){
+            e.preventDefault();
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+    });
+})();
+</script>
+
+{% endblock %}

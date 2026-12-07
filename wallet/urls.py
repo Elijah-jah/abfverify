@@ -12,6 +12,15 @@ urlpatterns = [
 
     path("webhook/pocketfi/", views.pocketfi_webhook, name="pocketfi_webhook"),
 
-    path("generate-crypto-address/",views.generate_crypto_address,name="generate_crypto_address",),
+    path(
+    "generate-crypto-address/",
+    views.generate_crypto_address,
+    name="generate_crypto_address",
+),
+path(
+    "webhook/paymonetra/",
+    views.paymonetra_webhook,
+    name="paymonetra_webhook",
+),
 
 ]

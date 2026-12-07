@@ -1,19 +1,29 @@
-
+import json
+import re
+import hmac
+import hashlib
 import uuid
+import traceback
 import requests
 from decimal import Decimal
-from django.utils import timezone
 from datetime import timedelta
+
+from django.utils import timezone
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.core.exceptions import ValidationError
+from django.http import JsonResponse, HttpResponse
 from django.conf import settings
-from django.db import models
-from .models import Wallet, Transaction
-from orders.models import Order
-from .services import ensure_virtual_account
+from django.db import models, transaction as db_transaction
 from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponse
+
+from .models import Wallet, Transaction, FundingSettings
+from orders.models import Order
+from .services import ensure_virtual_account, ensure_crypto_address
+from .paymonetra import PayMonetraError
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def update_pending_transactions(user):
@@ -169,7 +179,7 @@ def transactions_page(request):
 
     transactions = Transaction.objects.filter(
         user=request.user
-    ).order_by("-created_at")  # Changed to descending (newest first)
+    ).order_by("-created_at")  # newest first
 
     user_wallet, created = Wallet.objects.get_or_create(
         user=request.user
@@ -200,10 +210,12 @@ def transactions_page(request):
         }
     )
 
+
 @login_required
 def wallet_page(request):
     wallet = ensure_virtual_account(request.user)  # creates VA when details exist
     return render(request, "panel/wallet.html", {"wallet": wallet})
+
 
 @login_required
 def add_account_details(request):
@@ -233,15 +245,6 @@ def add_account_details(request):
         {"error": error},
     )
 
-import json
-import hmac
-import hashlib
-from decimal import Decimal
-from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponse, JsonResponse
-from django.conf import settings
-from django.db import models, transaction as db_transaction
-from .models import Wallet, Transaction
 
 @csrf_exempt
 def pocketfi_webhook(request):
@@ -304,28 +307,142 @@ def pocketfi_webhook(request):
         from referrals.services import process_first_deposit
         process_first_deposit(wallet.user, amount)
     except Exception:
-        import traceback
         traceback.print_exc()
 
     print(f"POCKETFI WEBHOOK: credited {wallet.user.email} ₦{amount}")
     return JsonResponse({"status": "success"}, status=200)
 
+
 @login_required
 def generate_crypto_address(request):
-    """
-    Placeholder until the PayMonetra integration goes live.
-    For now: bounce the user back with a 'coming soon' notice so the
-    wallet page stops 500-ing. Replace the body with the real
-    PayMonetra call once your account is verified and they enable
-    the dedicated-address feature.
-    """
+    """Form -> create PayMonetra customer account -> store TRC20 address."""
     wallet = Wallet.objects.filter(user=request.user).first()
-
     if wallet and wallet.crypto_address:
         return redirect("wallet")
 
-    messages.info(
-        request,
-        "Crypto deposits are being set up — please check back soon."
-    )
-    return redirect("wallet")
+    error = ""
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+
+        if not (first_name and last_name):
+            error = "First name and last name are required."
+        elif not (first_name.isalpha() and last_name.isalpha()):
+            error = "Names must contain letters only (no numbers or symbols)."
+        elif not EMAIL_RE.match(email):
+            error = "Enter a valid email address."
+        elif phone and (not phone.isdigit() or len(phone) != 11):
+            error = "Enter a valid 11-digit phone number."
+        else:
+            user = request.user
+            user.first_name = first_name
+            user.last_name = last_name
+            user.email = email
+            if phone:
+                user.phone = phone
+            user.save()
+            try:
+                ensure_crypto_address(user, phone=phone)
+                messages.success(
+                    request, "Your crypto deposit address is ready.")
+                return redirect("wallet")
+            except ValidationError as e:
+                error = "; ".join(e.messages)
+            except PayMonetraError as e:
+                error = str(e) or "Could not generate your address. Try again."
+
+    return render(request, "panel/crypto_address.html", {
+        "error": error,
+        "first_name": request.POST.get("first_name", request.user.first_name or ""),
+        "last_name": request.POST.get("last_name", request.user.last_name or ""),
+        "email": request.POST.get("email", request.user.email or ""),
+        "phone": request.POST.get("phone", getattr(request.user, "phone", "") or ""),
+    })
+
+
+@csrf_exempt
+def paymonetra_webhook(request):
+    raw_body = request.body
+
+    # --- Verify signature: hex HMAC-SHA512 over RAW body with webhook secret ---
+    signature = request.headers.get("X-Paymonetra-Signature", "")
+    expected = hmac.new(
+        settings.PAYMONETRA_WEBHOOK_SECRET.encode("utf-8"),
+        raw_body,
+        hashlib.sha512,
+    ).hexdigest()
+    if not signature or not hmac.compare_digest(expected, signature):
+        print("PAYMONETRA WEBHOOK: invalid signature")
+        return JsonResponse({"error": "invalid signature"}, status=401)
+
+    try:
+        payload = json.loads(raw_body)
+    except ValueError:
+        return JsonResponse({"error": "bad json"}, status=400)
+
+    if payload.get("event") != "collection.success":
+        return JsonResponse({"status": "ignored"}, status=200)
+
+    data = payload.get("data") or {}
+    reference = data.get("reference")
+    customer_reference = data.get("customer_reference")
+    if not (reference and customer_reference):
+        return JsonResponse({"error": "incomplete payload"}, status=400)
+
+    # Idempotency: replayed webhook must not double-credit
+    # (reference is unique=True on Transaction, so this is doubly safe)
+    if Transaction.objects.filter(reference=reference).exists():
+        return JsonResponse({"status": "already processed"}, status=200)
+
+    wallet = Wallet.objects.filter(
+        paymonetra_reference=customer_reference).first()
+    if not wallet and customer_reference.startswith("abf-user-"):
+        try:
+            user_id = int(customer_reference.split("abf-user-")[1])
+            wallet = Wallet.objects.filter(user_id=user_id).first()
+        except (ValueError, IndexError):
+            wallet = None
+    if not wallet:
+        print("PAYMONETRA WEBHOOK: unknown customer", customer_reference)
+        return HttpResponse(status=200)  # acknowledge so they stop retrying
+
+    if str(data.get("currency", "")).upper() == "USDT":
+        # Crypto rail: net USDT -> naira at the admin-set rate
+        usdt = Decimal(str(data.get("net") or data.get("amount") or "0"))
+        rate = FundingSettings.get_solo().usdt_ngn_rate
+        amount = (usdt * rate).quantize(Decimal("0.01"))
+        description = f"Wallet funding via crypto ({usdt} USDT @ rate {rate})"
+    else:
+        # Bank rail: amount arrives in naira
+        # NOTE: if a test simulation shows kobo instead of naira,
+        # divide by 100 here.
+        amount = Decimal(str(data.get("net") or data.get("amount") or "0"))
+        description = "Wallet funding via bank transfer"
+
+    if amount <= 0:
+        return JsonResponse({"error": "zero amount"}, status=400)
+
+    with db_transaction.atomic():
+        # F() = race-safe credit even if two webhooks arrive at once
+        Wallet.objects.filter(pk=wallet.pk).update(
+            balance=models.F("balance") + amount)
+        Transaction.objects.create(
+            user=wallet.user,
+            amount=amount,
+            transaction_type="deposit",
+            reference=reference,
+            status="successful",
+            description=description,
+        )
+
+    # Referral hook — same as the PocketFi webhook
+    try:
+        from referrals.services import process_first_deposit
+        process_first_deposit(wallet.user, amount)
+    except Exception:
+        traceback.print_exc()
+
+    print(f"PAYMONETRA WEBHOOK: credited {wallet.user.email} NGN {amount}")
+    return JsonResponse({"status": "success"}, status=200)

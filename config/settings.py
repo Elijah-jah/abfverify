@@ -195,6 +195,10 @@ POCKETFI_WEBHOOK_SECRET = config("POCKETFI_WEBHOOK_SECRET")
 
 RSS_API_KEY = config("RSS_API_KEY", default="")
 
+PAYMONETRA_SECRET_KEY = os.environ.get("PAYMONETRA_SECRET_KEY", "")
+PAYMONETRA_PUBLIC_KEY = os.environ.get("PAYMONETRA_PUBLIC_KEY", "")
+PAYMONETRA_WEBHOOK_SECRET = os.environ.get("PAYMONETRA_WEBHOOK_SECRET", "")
+
 
 # Email Settings
 EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')

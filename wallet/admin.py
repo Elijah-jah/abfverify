@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.db.models import Sum
-from .models import Wallet, Transaction
+from .models import Wallet, Transaction, FundingSettings
 
 
 @admin.register(Wallet)
@@ -8,12 +8,16 @@ class WalletAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "balance",
+        "virtual_account_number",
+        "crypto_address",
         "updated_at",
     )
 
     search_fields = (
         "user__username",
         "user__email",
+        "virtual_account_number",
+        "crypto_address",
     )
 
     ordering = (
@@ -68,3 +72,14 @@ class TransactionAdmin(admin.ModelAdmin):
         )
 
         return super().changelist_view(request, extra_context=extra_context)
+
+
+@admin.register(FundingSettings)
+class FundingSettingsAdmin(admin.ModelAdmin):
+    list_display = (
+        "usdt_ngn_rate",
+        "updated_at",
+    )
+
+    def has_add_permission(self, request):
+        return not FundingSettings.objects.exists()
