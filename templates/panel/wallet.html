@@ -47,22 +47,49 @@
                 <div class="pm-icon pm-icon-bank"><i class="fa-solid fa-building-columns"></i></div>
                 <div class="pm-names">
                     <h3>Local Bank Transfer</h3>
-                    <p>Via PocketFi</p>
+                    <p>Via dedicated account number</p>
                 </div>
-                {% if wallet.virtual_account_number %}
-                <span class="pm-badge pm-badge-active"><i class="fa-solid fa-check"></i> Active</span>
-                {% else %}
-                <span class="pm-badge pm-badge-warn"><i class="fa-solid fa-circle-exclamation"></i> Setup Required</span>
-                {% endif %}
-            </div>
-            <div class="pm-foot">
-                {% if wallet.virtual_account_number %}
-                <span class="pm-state ok"><i class="fa-solid fa-circle-check"></i> Your dedicated account is ready</span>
-                {% else %}
-                <span class="pm-state">No dedicated account yet &mdash; tap to generate</span>
-                {% endif %}
                 <i class="fa-solid fa-chevron-right pm-chev"></i>
             </div>
+
+            {% if wallet.virtual_account_number %}
+            <div class="pm-detail">
+                <div class="pm-detail-head">
+                    <span class="pm-dotbadge"><span class="pm-dot"></span> Active</span>
+                </div>
+                <div class="pm-rows">
+                    <div class="pm-row">
+                        <span class="pm-row-label">Bank Name:</span>
+                        <span class="pm-row-value">{{ wallet.virtual_bank_name|title }}</span>
+                        <button type="button" class="pm-copy" onclick="event.stopPropagation(); copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                    <div class="pm-row">
+                        <span class="pm-row-label">Account Name:</span>
+                        <span class="pm-row-value">{{ wallet.virtual_account_name }}</span>
+                    </div>
+                    <div class="pm-row">
+                        <span class="pm-row-label">Account Number:</span>
+                        <span class="pm-row-value mono">{{ wallet.virtual_account_number }}</span>
+                        <button type="button" class="pm-copy" onclick="event.stopPropagation(); copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="pm-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Transfers are credited automatically.
+                </div>
+            </div>
+
+            {% else %}
+            <div class="pm-detail">
+                <div class="pm-detail-head">
+                    <span class="pm-dotbadge warn"><span class="pm-dot"></span> Setup Required</span>
+                </div>
+                <p class="pm-detail-empty">You don't have a dedicated account yet. Generate one to fund your wallet instantly.</p>
+                <a href="{% url 'add_account_details' %}" class="pm-cta" onclick="event.stopPropagation()">
+                    <i class="fa-solid fa-user-plus"></i> Generate Dedicated Account
+                </a>
+            </div>
+            {% endif %}
         </div>
 
         <!-- 2. CRYPTO PAYMENT -->
@@ -71,22 +98,40 @@
                 <div class="pm-icon pm-icon-crypto"><i class="fa-brands fa-bitcoin"></i></div>
                 <div class="pm-names">
                     <h3>Crypto Payment</h3>
-                    <p>Via PayMonitra</p>
+                    <p>Via dedicated wallet address</p>
                 </div>
-                {% if wallet.crypto_address %}
-                <span class="pm-badge pm-badge-active"><i class="fa-solid fa-check"></i> Active</span>
-                {% else %}
-                <span class="pm-badge pm-badge-warn"><i class="fa-solid fa-circle-exclamation"></i> Setup Required</span>
-                {% endif %}
-            </div>
-            <div class="pm-foot">
-                {% if wallet.crypto_address %}
-                <span class="pm-state ok"><i class="fa-solid fa-circle-check"></i> Your crypto deposit address is ready</span>
-                {% else %}
-                <span class="pm-state">No deposit address yet &mdash; tap to generate</span>
-                {% endif %}
                 <i class="fa-solid fa-chevron-right pm-chev"></i>
             </div>
+
+            {% if wallet.crypto_address %}
+            <div class="pm-detail">
+                <div class="pm-detail-head">
+                    <span class="pm-dotbadge"><span class="pm-dot"></span> Active</span>
+                </div>
+                <div class="pm-rows">
+                    <div class="pm-row">
+                        <span class="pm-row-label">Wallet Address:</span>
+                        <span class="pm-row-value mono wrap">{{ wallet.crypto_address }}</span>
+                        <button type="button" class="pm-copy" onclick="event.stopPropagation(); copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="pm-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Send crypto to this address.
+                </div>
+            </div>
+
+            {% else %}
+            <div class="pm-detail">
+                <div class="pm-detail-head">
+                    <span class="pm-dotbadge warn"><span class="pm-dot"></span> Setup Required</span>
+                </div>
+                <p class="pm-detail-empty">You don't have a deposit address yet. Generate your permanent address to fund with crypto.</p>
+                <a href="{% url 'generate_crypto_address' %}" class="pm-cta" onclick="event.stopPropagation()">
+                    <i class="fa-solid fa-plus"></i> Generate Deposit Address
+                </a>
+            </div>
+            {% endif %}
         </div>
 
         <!-- 3. BANK CARD (COMING SOON) -->
@@ -99,10 +144,7 @@
                 </div>
                 <span class="pm-badge pm-badge-soon">Coming Soon</span>
             </div>
-            <div class="pm-foot">
-                <span class="pm-state">Top up your wallet instantly using your debit or credit card.</span>
-                <i class="fa-solid fa-chevron-right pm-chev"></i>
-            </div>
+            <p class="pm-card-desc">Top up your wallet instantly using your debit or credit card.</p>
         </div>
 
     </div>
@@ -123,7 +165,7 @@
             <div class="pm-modal-head">
                 <div class="pm-icon pm-icon-bank"><i class="fa-solid fa-building-columns"></i></div>
                 <h3>Local Bank Transfer</h3>
-                <p>Via PocketFi</p>
+                <p>Via dedicated account number</p>
             </div>
 
             {% if wallet.virtual_account_number %}
@@ -154,7 +196,7 @@
 
             <div class="pm-note">
                 <i class="fa-solid fa-circle-info"></i>
-                Transfer money to this account. It will be credited automatically.
+                Transfers are credited automatically.
             </div>
 
             {% else %}
@@ -174,7 +216,7 @@
             <div class="pm-modal-head">
                 <div class="pm-icon pm-icon-crypto"><i class="fa-brands fa-bitcoin"></i></div>
                 <h3>Crypto Payment</h3>
-                <p>Via PayMonitra</p>
+                <p>Via dedicated wallet address</p>
             </div>
 
             {% if wallet.crypto_address %}
@@ -271,11 +313,13 @@ document.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){ closePayModal(); }
 });
 
-/* ---------- Generic copy: copies the .pm-value in the same row ---------- */
+/* ---------- Generic copy: works on page rows and modal rows ---------- */
 function copyRowValue(btn){
-    var row = btn.closest('.pm-cell-row');
+    var row = btn.closest('.pm-row, .pm-cell-row');
     if(!row) return;
-    var val = row.querySelector('.pm-value').innerText.trim();
+    var valEl = row.querySelector('.pm-row-value, .pm-value');
+    if(!valEl) return;
+    var val = valEl.innerText.trim();
     navigator.clipboard.writeText(val).then(function(){
         var old = btn.innerHTML;
         btn.innerHTML = '<i class="fa-solid fa-check"></i>';
