@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import models
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -66,17 +67,20 @@ def _staff_only(user):
         raise PermissionDenied
 
 
+def _customer_unread(chat):
+    """Unread messages written by the chat owner (the customer)."""
+    return chat.messages.filter(
+        is_read_by_admin=False, sender_id=chat.user_id).count()
+
+
 def _chat_rows():
     rows = []
     for c in SupportChat.objects.select_related("user").order_by("-updated_at"):
-        last = c.messages.last()
-        unread = c.messages.filter(
-            is_read_by_admin=False).exclude(sender__is_staff=True).count()
         rows.append({
             "chat": c,
             "username": c.user.username,
-            "last": last,
-            "unread": unread,
+            "last": c.messages.last(),
+            "unread": _customer_unread(c),
         })
     return rows
 
@@ -95,8 +99,9 @@ def admin_chat_list(request):
 def admin_chat_detail(request, pk):
     _staff_only(request.user)
     chat = get_object_or_404(SupportChat, pk=pk)
-    # opening a thread marks the user's messages as read
-    chat.messages.filter(is_read_by_admin=False).update(is_read_by_admin=True)
+    # opening a thread marks the customer's messages as read
+    chat.messages.filter(
+        is_read_by_admin=False, sender_id=chat.user_id).update(is_read_by_admin=True)
     return render(request, "panel/admin_chat.html", {
         "rows": _chat_rows(),
         "active": chat,
@@ -117,9 +122,20 @@ def admin_chat_reply(request, pk):
 
 
 @login_required
+def admin_chat_fetch(request, pk):
+    """Poll endpoint for the open admin thread (no read-marking)."""
+    _staff_only(request.user)
+    chat = get_object_or_404(SupportChat, pk=pk)
+    return JsonResponse({"messages": _messages_json(chat, request.user)})
+
+
+@login_required
 def admin_chat_badge(request):
+    """Unread customer messages across all chats (feeds the floating icon)."""
     if not request.user.is_staff:
         return JsonResponse({"count": 0})
     count = SupportMessage.objects.filter(
-        is_read_by_admin=False).exclude(sender__is_staff=True).count()
+        is_read_by_admin=False,
+        sender=models.F("chat__user"),
+    ).count()
     return JsonResponse({"count": count})

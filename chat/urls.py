@@ -10,5 +10,6 @@ urlpatterns = [
     path("admin-support/", views.admin_chat_list, name="admin_support_chats"),
     path("admin-support/<int:pk>/", views.admin_chat_detail, name="admin_support_chat"),
     path("admin-support/<int:pk>/reply/", views.admin_chat_reply, name="admin_support_reply"),
+    path("admin-support/<int:pk>/fetch/", views.admin_chat_fetch, name="admin_support_fetch"),
     path("admin-support/badge/", views.admin_chat_badge, name="admin_support_badge"),
 ]
