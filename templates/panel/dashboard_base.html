@@ -1,4 +1,3 @@
-
 {% load static %}
 {% load humanize %}
 <!DOCTYPE html>
@@ -317,15 +316,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </div>
 
-<button type="button" class="redeem-float" id="redeemFloatBtn" aria-label="Redeem ABFverify code">
-    <i class="fa-solid fa-gift"></i>
-    <span class="redeem-tooltip">Redeem Code</span>
-</button>
-
-<a href="https://t.me/abflogs" target="_blank" class="support-float" aria-label="Contact Support">
-    <i class="fa-brands fa-telegram"></i>
-    <span class="support-tooltip">Support</span>
-</a>
+<!-- FAB GROUP: one main button, three actions -->
+<div class="fab-group" id="fabGroup">
+    <a href="https://t.me/abflogs" target="_blank" class="fab-sub fab-telegram" aria-label="Telegram support">
+        <i class="fa-brands fa-telegram"></i>
+    </a>
+    <button type="button" class="fab-sub fab-gift" id="redeemFloatBtn" aria-label="Redeem ABFverify code">
+        <i class="fa-solid fa-gift"></i>
+    </button>
+    <a href="{% url 'support_chat' %}" class="fab-sub fab-chat" aria-label="Chat with support">
+        <i class="fa-solid fa-headset"></i>
+    </a>
+    <button type="button" class="fab-main" id="fabMain" aria-label="Support options">
+        <i class="fa-solid fa-comment-dots"></i>
+    </button>
+    <span class="fab-caption">Make a Complaint</span>
+</div>
 
 <!-- REDEEM CODE MODAL -->
 <div class="redeem-modal" id="redeemModal">

@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import time
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -164,6 +164,15 @@ def sync_boost_orders_job():
 
     print(f">>> Boost orders updated this run: {updated} <<<")
     return updated
+
+
+@register_job(scheduler, "interval", days=3, id="cleanup_support_chats", replace_existing=True)
+def cleanup_support_chats_job():
+    """Delete support conversations with no activity for 3+ days."""
+    from chat.models import SupportChat
+    deleted = SupportChat.cleanup_old(days=3)
+    print(f"SUPPORT CHAT CLEANUP: removed {deleted[0]} old record(s)")
+    return deleted[0]
 
 
 register_events(scheduler)

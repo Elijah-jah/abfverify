@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "referrals",
     "gifts",
     "siteconfig",
+    "chat",
 ]
 
 # APScheduler settings
