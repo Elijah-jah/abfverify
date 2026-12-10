@@ -454,8 +454,7 @@ def register_view(request):
                 )
                 messages.error(
                     request,
-                    "This device has reached today's registration limit "
-                    "(2 accounts per day). Please try again tomorrow."
+                    "This device has reached today's registration limit. Please try again later."
                 )
                 return render(
                     request,

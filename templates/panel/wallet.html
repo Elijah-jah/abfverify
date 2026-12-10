@@ -114,10 +114,14 @@
                         <span class="pm-row-value mono wrap">{{ wallet.crypto_address }}</span>
                         <button type="button" class="pm-copy" onclick="event.stopPropagation(); copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
                     </div>
+                    <div class="pm-row">
+                        <span class="pm-row-label">Rate:</span>
+                        <span class="pm-row-value">&#8358;{{ usdt_rate|floatformat:2|intcomma }} / USDT</span>
+                    </div>
                 </div>
                 <div class="pm-note">
                     <i class="fa-solid fa-circle-info"></i>
-                    Send crypto to this address.
+                    Send only USDT (TRC20) to this address.
                 </div>
             </div>
 
@@ -235,7 +239,7 @@
             <div class="pm-crypto-box">
                 <span class="pm-label">Network</span>
                 <div class="pm-cell-row">
-                    <span class="pm-value">{{ wallet.crypto_network }}</span>
+                    <span class="pm-value">USDT ({{ wallet.crypto_network }})</span>
                     <button type="button" class="pm-copy" onclick="copyRowValue(this)"><i class="fa-regular fa-copy"></i></button>
                 </div>
             </div>
@@ -243,10 +247,11 @@
             <div class="pm-supported">
                 <i class="fa-brands fa-ethereum"></i>
                 <span>Supported: USDT (TRC20)</span>
+            </div>
 
             <div class="pm-note">
                 <i class="fa-solid fa-circle-info"></i>
-                Send only supported cryptocurrencies to this address.
+                Send only USDT (TRC20) to this address.
             </div>
 
             {% else %}

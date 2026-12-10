@@ -214,8 +214,11 @@ def transactions_page(request):
 @login_required
 def wallet_page(request):
     wallet = ensure_virtual_account(request.user)  # creates VA when details exist
-    return render(request, "panel/wallet.html", {"wallet": wallet})
-
+    usdt_rate = FundingSettings.get_solo().usdt_ngn_rate
+    return render(request, "panel/wallet.html", {
+        "wallet": wallet,
+        "usdt_rate": usdt_rate,
+    })
 
 @login_required
 def add_account_details(request):
@@ -392,7 +395,6 @@ def paymonetra_webhook(request):
         return JsonResponse({"error": "incomplete payload"}, status=400)
 
     # Idempotency: replayed webhook must not double-credit
-    # (reference is unique=True on Transaction, so this is doubly safe)
     if Transaction.objects.filter(reference=reference).exists():
         return JsonResponse({"status": "already processed"}, status=200)
 
@@ -413,7 +415,8 @@ def paymonetra_webhook(request):
         usdt = Decimal(str(data.get("net") or data.get("amount") or "0"))
         rate = FundingSettings.get_solo().usdt_ngn_rate
         amount = (usdt * rate).quantize(Decimal("0.01"))
-        description = f"Wallet funding via crypto ({usdt} USDT @ rate {rate})"
+        usdt_display = str(usdt).rstrip("0").rstrip(".")  # 1.970000 -> 1.97
+        description = f"Wallet funding via crypto ({usdt_display} USDT)"
     else:
         # Bank rail: amount arrives in naira
         # NOTE: if a test simulation shows kobo instead of naira,
@@ -425,7 +428,6 @@ def paymonetra_webhook(request):
         return JsonResponse({"error": "zero amount"}, status=400)
 
     with db_transaction.atomic():
-        # F() = race-safe credit even if two webhooks arrive at once
         Wallet.objects.filter(pk=wallet.pk).update(
             balance=models.F("balance") + amount)
         Transaction.objects.create(
@@ -437,7 +439,6 @@ def paymonetra_webhook(request):
             description=description,
         )
 
-    # Referral hook — same as the PocketFi webhook
     try:
         from referrals.services import process_first_deposit
         process_first_deposit(wallet.user, amount)
