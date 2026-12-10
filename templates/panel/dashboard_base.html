@@ -318,17 +318,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <!-- FAB GROUP: one main button, three actions -->
 <div class="fab-group" id="fabGroup">
-    <a href="https://t.me/abflogs" target="_blank" class="fab-sub fab-telegram" aria-label="Telegram support">
+    <a href="https://t.me/abflogs" target="_blank" class="fab-sub fab-telegram fab-pos-up" aria-label="Telegram support">
         <i class="fa-brands fa-telegram"></i>
     </a>
-    <button type="button" class="fab-sub fab-gift" id="redeemFloatBtn" aria-label="Redeem ABFverify code">
+    <button type="button" class="fab-sub fab-gift fab-pos-diag" id="redeemFloatBtn" aria-label="Redeem ABFverify code">
         <i class="fa-solid fa-gift"></i>
     </button>
-    <a href="{% url 'support_chat' %}" class="fab-sub fab-chat" aria-label="Chat with support">
+    <a href="{% url 'support_chat' %}" class="fab-sub fab-chat fab-pos-left" aria-label="Chat with support">
         <i class="fa-solid fa-headset"></i>
     </a>
     <button type="button" class="fab-main" id="fabMain" aria-label="Support options">
-        <i class="fa-solid fa-comment-dots"></i>
+        <i class="fa-solid fa-comments"></i>
     </button>
     <span class="fab-caption">Make a Complaint</span>
 </div>

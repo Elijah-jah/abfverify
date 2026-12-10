@@ -1082,18 +1082,21 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
 }
 
 /* =========================
-   FAB GROUP
+   FAB GROUP  (fan layout: icons arc around the main button)
 ========================= */
 .fab-group{
     position: fixed;
     right: 25px;
     bottom: 25px;
     z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    width: 58px;
+    height: 58px;
 }
 .fab-caption{
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
     margin-top: 8px;
     background: var(--card);
     color: var(--muted);
@@ -1106,8 +1109,10 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
     white-space: nowrap;
 }
 .fab-main{
-    width: 58px;
-    height: 58px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -1122,6 +1127,9 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
 }
 .fab-main:hover{ transform: scale(1.07); }
 .fab-sub{
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -1129,29 +1137,39 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
     align-items: center;
     justify-content: center;
     font-size: 19px;
-    margin-bottom: 12px;
     text-decoration: none;
     border: none;
     cursor: pointer;
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(2, 6, 17, .4);
     opacity: 0;
-    transform: translateY(12px) scale(.5);
+    transform: scale(.4);
     pointer-events: none;
-    transition: opacity .22s ease, transform .22s ease;
+    transition: transform .25s ease, opacity .25s ease;
 }
 .fab-group.open .fab-sub{
     opacity: 1;
-    transform: translateY(0) scale(1);
     pointer-events: auto;
+}
+.fab-group.open .fab-pos-up{
+    transform: translateY(-84px) scale(1);
+}
+.fab-group.open .fab-pos-diag{
+    transform: rotate(-45deg) translateY(-84px) rotate(45deg) scale(1);
+}
+.fab-group.open .fab-pos-left{
+    transform: rotate(-90deg) translateY(-84px) rotate(90deg) scale(1);
 }
 .fab-telegram{ background: #229ED9; }
 .fab-gift{ background: linear-gradient(135deg, #f59e0b, #ef4444); }
 .fab-chat{ background: linear-gradient(135deg, #16a34a, #22c55e); }
 
 @media (max-width: 576px){
-    .fab-group{ right: 15px; bottom: 15px; }
-    .fab-main{ width: 52px; height: 52px; font-size: 20px; }
-    .fab-sub{ width: 44px; height: 44px; font-size: 17px; }
+    .fab-group{ right: 15px; bottom: 15px; width: 52px; height: 52px; }
+    .fab-main{ font-size: 20px; }
+    .fab-sub{ width: 44px; height: 44px; font-size: 17px; right: 4px; bottom: 4px; }
+    .fab-group.open .fab-pos-up{ transform: translateY(-74px) scale(1); }
+    .fab-group.open .fab-pos-diag{ transform: rotate(-45deg) translateY(-74px) rotate(45deg) scale(1); }
+    .fab-group.open .fab-pos-left{ transform: rotate(-90deg) translateY(-74px) rotate(90deg) scale(1); }
     .fab-caption{ font-size: 10px; padding: 3px 10px; }
 }

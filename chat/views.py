@@ -31,14 +31,22 @@ def chat_page(request):
 @require_POST
 def chat_send(request):
     body = (request.POST.get("body") or "").strip()
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
     if not body or len(body) > 2000:
-        return JsonResponse(
-            {"error": "Message must be between 1 and 2000 characters."},
-            status=400)
+        if is_ajax:
+            return JsonResponse(
+                {"error": "Message must be between 1 and 2000 characters."},
+                status=400)
+        return redirect("support_chat")
+
     chat, _ = SupportChat.objects.get_or_create(user=request.user)
     SupportMessage.objects.create(
         chat=chat, sender=request.user, body=body, is_read_by_admin=False)
-    return JsonResponse({"ok": True})
+
+    if is_ajax:
+        return JsonResponse({"ok": True})
+    return redirect("support_chat")
 
 
 @login_required

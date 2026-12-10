@@ -11,6 +11,9 @@
     <div class="chat-card">
 
         <div class="chat-head">
+            <a href="{% url 'dashboard' %}" class="chat-back" aria-label="Back to dashboard">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
             <div class="chat-avatar"><i class="fa-solid fa-headset"></i></div>
             <div class="chat-head-text">
                 <h3>ABFverify Support Team</h3>
@@ -34,9 +37,9 @@
             {% endif %}
         </div>
 
-        <form class="chat-form" id="chatForm">
+        <form class="chat-form" id="chatForm" method="post" action="{% url 'support_chat_send' %}">
             {% csrf_token %}
-            <input type="text" id="chatInput" maxlength="2000"
+            <input type="text" name="body" id="chatInput" maxlength="2000"
                    placeholder="Type your message..." autocomplete="off">
             <button type="submit" id="chatSendBtn" aria-label="Send">
                 <i class="fa-solid fa-paper-plane"></i>
@@ -47,60 +50,138 @@
 </div>
 
 <style>
-.chat-wrap{ display: flex; justify-content: center; padding: 10px 0 30px; }
+.chat-wrap{
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 30px;
+}
 .chat-card{
-    width: 100%; max-width: 640px;
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); display: flex; flex-direction: column;
-    overflow: hidden; box-shadow: var(--shadow-sm);
+    width: 100%;
+    max-width: 640px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
 }
 .chat-head{
-    display: flex; align-items: center; gap: 13px; padding: 16px 18px;
-    border-bottom: 1px solid var(--border); background: var(--card-2);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card-2);
 }
+.chat-back{
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .2s ease, border-color .2s ease;
+}
+.chat-back:hover{ color: var(--brand); border-color: var(--brand-border); }
 .chat-avatar{
-    width: 46px; height: 46px; min-width: 46px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-size: 19px;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-size: 19px;
 }
+.chat-head-text{ flex: 1; min-width: 0; }
 .chat-head-text h3{ margin: 0 0 3px; font-size: 16px; }
 .chat-head-text p{ margin: 0; font-size: 12.5px; color: var(--muted); }
+
 .chat-msgs{
-    height: 420px; overflow-y: auto; padding: 18px;
-    display: flex; flex-direction: column; gap: 12px;
+    height: 420px;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
-.chat-empty{ margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.chat-empty{
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+}
 .chat-empty i{ font-size: 34px; display: block; margin-bottom: 10px; opacity: .6; }
+
 .chat-msg{ display: flex; flex-direction: column; max-width: 78%; }
 .chat-msg.mine{ align-self: flex-end; align-items: flex-end; }
 .chat-msg:not(.mine){ align-self: flex-start; align-items: flex-start; }
 .chat-bubble{
-    padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55;
-    word-break: break-word; white-space: pre-wrap;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    word-break: break-word;
+    white-space: pre-wrap;
 }
 .chat-msg.mine .chat-bubble{
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
     border-bottom-right-radius: 4px;
 }
 .chat-msg:not(.mine) .chat-bubble{
-    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
     border-bottom-left-radius: 4px;
 }
 .chat-time{ font-size: 10.5px; color: var(--muted); margin-top: 4px; }
-.chat-form{ display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--border); background: var(--card-2); }
+
+.chat-form{
+    display: flex;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+    background: var(--card-2);
+}
+/* 16px stops iOS Safari auto-zooming when the input is focused */
 .chat-form input{
-    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    font-size: 14px; font-family: inherit; outline: none;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
 }
 .chat-form input:focus{ border-color: var(--brand); }
+.chat-form input::placeholder{ font-size: 14px; }
 .chat-form button{
-    width: 48px; min-width: 48px; border: none; border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
-    font-size: 16px; cursor: pointer; transition: transform .2s ease, filter .2s ease;
+    width: 48px;
+    min-width: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform .2s ease, filter .2s ease;
 }
 .chat-form button:hover{ transform: translateY(-2px); filter: brightness(1.08); }
 .chat-form button:disabled{ opacity: .6; cursor: not-allowed; transform: none; }
+
 @media (max-width: 640px){
     .chat-wrap{ padding: 0 0 20px; }
     .chat-card{ border-radius: 0; border-left: none; border-right: none; }
@@ -111,11 +192,13 @@
 
 <script>
 (function(){
-    var box   = document.getElementById('chatMsgs');
-    var form  = document.getElementById('chatForm');
-    var input = document.getElementById('chatInput');
-    var btn   = document.getElementById('chatSendBtn');
-    var csrf  = document.querySelector('#chatForm [name=csrfmiddlewaretoken]').value;
+    var box     = document.getElementById('chatMsgs');
+    var form    = document.getElementById('chatForm');
+    var input   = document.getElementById('chatInput');
+    var btn     = document.getElementById('chatSendBtn');
+    var csrfEl  = document.querySelector('#chatForm [name=csrfmiddlewaretoken]');
+    var csrf    = csrfEl ? csrfEl.value : '';
+    var sendUrl = "{% url 'support_chat_send' %}";
 
     function scrollBottom(){ box.scrollTop = box.scrollHeight; }
     scrollBottom();
@@ -147,21 +230,40 @@
     }
     setInterval(poll, 5000);
 
-    form.addEventListener('submit', function(e){
-        e.preventDefault();
+    function doSend(){
         var body = input.value.trim();
         if(!body) return;
         btn.disabled = true;
-        fetch("{% url 'support_chat_send' %}", {
+        fetch(sendUrl, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': csrf,
+                'X-Requested-With': 'XMLHttpRequest',
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
             body: 'body=' + encodeURIComponent(body)
-        }).then(function(){ input.value = ''; btn.disabled = false; poll(); })
-          .catch(function(){ btn.disabled = false; });
-    });
+        })
+        .then(function(r){
+            if(!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
+        .then(function(){
+            input.value = '';
+            poll();
+        })
+        .catch(function(err){
+            if(window.showToast){ showToast('error', 'Message could not be sent. Please try again.'); }
+            console.error('Chat send failed:', err);
+        })
+        .finally(function(){
+            btn.disabled = false;
+            input.focus();
+        });
+    }
+
+    // covers BOTH clicking the plane icon and pressing Enter in the input
+    form.addEventListener('submit', function(e){ e.preventDefault(); doSend(); });
+    btn.addEventListener('click', function(e){ e.preventDefault(); doSend(); });
 })();
 </script>
 
