@@ -1,6 +1,6 @@
 /* =========================================================
    ABFverify — Dashboard Base JS  (Redesigned)
-   Sidebar / theme / logout modal / notice modal
+   Sidebar / theme / logout modal / notice modal / FAB group
 ========================================================= */
 
 (function () {
@@ -138,5 +138,35 @@
             });
         }
     });
+
+
+    /* =============================
+       FAB GROUP (support / redeem / telegram)
+       Tap main circle -> sub icons fan out.
+       Tap anywhere else or Escape -> collapse.
+    ============================= */
+
+    const fabGroup = document.getElementById("fabGroup");
+    const fabMain = document.getElementById("fabMain");
+
+    if (fabGroup && fabMain) {
+        fabMain.addEventListener("click", function (e) {
+            e.stopPropagation();
+            fabGroup.classList.toggle("open");
+        });
+
+        // tap anywhere else on the screen -> collapse back
+        document.addEventListener("click", function (e) {
+            if (!fabGroup.contains(e.target)) {
+                fabGroup.classList.remove("open");
+            }
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                fabGroup.classList.remove("open");
+            }
+        });
+    }
 
 })();
