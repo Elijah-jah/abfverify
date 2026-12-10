@@ -169,4 +169,33 @@
         });
     }
 
+
+    /* =============================
+       REDEEM MODAL OPEN (gift FAB sub-button)
+       Opens the redeem card when the gift icon is tapped.
+    ============================= */
+
+    const redeemBtn = document.getElementById("redeemFloatBtn");
+    const redeemModal = document.getElementById("redeemModal");
+    const redeemClose = document.querySelector("[data-redeem-close]");
+
+    if (redeemBtn && redeemModal) {
+        redeemBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (fabGroup) fabGroup.classList.remove("open");  // collapse the arc
+            redeemModal.classList.add("show");
+            redeemModal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        });
+    }
+
+    if (redeemClose && redeemModal) {
+        redeemClose.addEventListener("click", function () {
+            redeemModal.classList.remove("show");
+            redeemModal.style.display = "none";
+            document.body.style.overflow = "";
+        });
+    }
+
 })();
