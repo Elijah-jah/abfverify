@@ -764,6 +764,7 @@ body.light{
 @media (max-width: 768px) {
     .logs-search-wrap input { font-size: 16px; }
 }
+
 /* =========================
    BULK QUANTITY + TOTAL (Confirm Purchase card) — v3
    Design-matched: cart icon + "Qty" row, segmented stepper, gradient total.
