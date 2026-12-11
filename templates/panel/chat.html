@@ -180,7 +180,6 @@
     align-items: center;
     justify-content: center;
 }
-/* 16px = iOS Safari will not zoom when the input is focused */
 .chat-composer input{
     flex: 1;
     min-width: 0;
@@ -219,21 +218,35 @@
 
 @media (max-width: 640px){
     .chat-wrap{ padding: 0; }
-    /* fixed layout: header static at top, composer above Safari's
-       toolbar/keyboard, only the message list scrolls */
-    .chat-card{
+    .chat-card{ position: static; height: auto; border: none; border-radius: 0; box-shadow: none; }
+    /* three independently pinned zones: header stays static, only messages
+       scroll, composer sits above the keyboard on iOS AND Android */
+    .chat-head{
         position: fixed;
         top: 64px;
         left: 0;
         right: 0;
+        z-index: 603;
+    }
+    .chat-msgs{
+        position: fixed;
+        top: 133px;
+        bottom: calc(64px + env(safe-area-inset-bottom));
+        left: 0;
+        right: 0;
+        z-index: 601;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .chat-composer{
+        position: fixed;
         bottom: 0;
-        height: auto;
-        border-radius: 0;
-        border: none;
-        z-index: 600;
+        left: 0;
+        right: 0;
+        z-index: 602;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
     }
     .chat-msg{ max-width: 84%; }
-    .chat-composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
 </style>
 
@@ -247,8 +260,10 @@
     var csrf    = csrfEl ? csrfEl.value : '';
     var sendUrl = "{% url 'support_chat_send' %}";
 
+    if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
     function scrollBottom(){ box.scrollTop = box.scrollHeight; }
     scrollBottom();
+    window.addEventListener('load', scrollBottom);
 
     function render(msgs){
         var current = box.querySelectorAll('.chat-msg').length;
@@ -317,22 +332,6 @@
 
     form.addEventListener('submit', function(e){ e.preventDefault(); doSend(); });
     btn.addEventListener('click', function(e){ e.preventDefault(); doSend(); });
-
-    /* iOS Safari: shrink the card to the REAL visible height (keyboard
-       included) so the header stays static and the composer sits above
-       the keyboard */
-    if (window.visualViewport) {
-        var vv = window.visualViewport;
-        var card = document.getElementById('chatCard');
-        function fitCard(){
-            if (window.innerWidth > 640) { card.style.height = ''; return; }
-            card.style.height = Math.max(240, vv.height - 64) + 'px';
-        }
-        vv.addEventListener('resize', fitCard);
-        vv.addEventListener('scroll', fitCard);
-        window.addEventListener('resize', fitCard);
-        fitCard();
-    }
 })();
 </script>
 

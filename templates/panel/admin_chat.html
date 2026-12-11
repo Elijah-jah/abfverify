@@ -83,17 +83,33 @@ button{font-family:inherit;}
     .msg{max-width:82%;}
     .topbar{padding:0 12px;}
     .tb-brand{font-size:.95rem;}
-    /* fixed in-chat layout: static thread header, composer above the
-       keyboard, only the message list scrolls */
-    .wrap.in-chat .thread{
+    /* in-chat: three independently pinned zones — thread header stays,
+       only messages scroll, reply box sits above the keyboard */
+    .wrap.in-chat .th-head{
         position: fixed;
         top: 60px;
         left: 0;
         right: 0;
-        min-height: 0;
-        z-index: 600;
+        z-index: 603;
     }
-    .composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .wrap.in-chat .msgs{
+        position: fixed;
+        top: 125px;
+        bottom: calc(64px + env(safe-area-inset-bottom));
+        left: 0;
+        right: 0;
+        z-index: 601;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .wrap.in-chat .composer{
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 602;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
 }
 </style>
 </head>
@@ -167,7 +183,10 @@ button{font-family:inherit;}
         (function(){
             var box=document.getElementById('admsgs');
             if(!box) return;
-            box.scrollTop=box.scrollHeight;
+            if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+            function jumpBottom(){ box.scrollTop = box.scrollHeight; }
+            jumpBottom();
+            window.addEventListener('load', jumpBottom);
             var mids=box.querySelectorAll('.msg[data-mid]');
             var lastId=mids.length?parseInt(mids[mids.length-1].getAttribute('data-mid'),10):0;
             function poll(){
@@ -189,22 +208,6 @@ button{font-family:inherit;}
                 }).catch(function(){});
             }
             setInterval(poll,5000);
-
-            /* iOS Safari: shrink the thread to the REAL visible height
-               (keyboard included) so the header stays static and the
-               reply box sits above the keyboard */
-            if (window.visualViewport) {
-                var vv = window.visualViewport;
-                var th = document.getElementById('adthread');
-                function fitThread(){
-                    if (window.innerWidth > 820) { th.style.height = ''; return; }
-                    th.style.height = Math.max(220, vv.height - 60) + 'px';
-                }
-                vv.addEventListener('resize', fitThread);
-                vv.addEventListener('scroll', fitThread);
-                window.addEventListener('resize', fitThread);
-                fitThread();
-            }
 
             var filter=document.getElementById('rowFilter');
             if(filter){
