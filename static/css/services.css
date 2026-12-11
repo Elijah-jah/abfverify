@@ -897,3 +897,14 @@ body.light{
     .lm-qty{ flex-wrap: wrap; row-gap: 8px; }
     .lm-qty-max{ width: 100%; text-align: right; }
 }
+/* =========================
+   PRODUCT IMAGE IN MODAL ICON — display fix
+   Wide logos (Facebook f, ProtonVPN...) were cropped to a sliver by
+   object-fit:cover inside the small circle. Contain + padding shows the
+   FULL logo, app-icon style, on both the confirm and success cards.
+========================= */
+.lm-icon-img{
+    object-fit: contain;
+    padding: 12px;
+    background: #ffffff;
+}
