@@ -1,7 +1,6 @@
 /* =========================================================
    ABFverify — Dashboard Base JS  (Redesigned)
-   Sidebar / theme / logout modal / notice modal / FAB group
-   + FAB unread-reply badge (moves between main + chat icons)
+   Sidebar / theme / logout modal / notice modal / FAB helpers
 ========================================================= */
 
 (function () {
@@ -142,20 +141,20 @@
 
 
     /* =============================
-       FAB GROUP (support / redeem / telegram)
-       + unread-reply badge: on main circle; while open, on the
-       chat sub-icon; back on main circle when closed.
+       FAB helpers:
+       - badge placement (called by the inline onclick too)
+       - collapse when tapping elsewhere / Escape
+       (the open/close TOGGLE lives inline on the button in the HTML)
     ============================= */
 
     const fabGroup = document.getElementById("fabGroup");
-    const fabMain = document.getElementById("fabMain");
     const fabMainBadge = document.getElementById("fabMainBadge");
     const fabChatBadge = document.getElementById("fabChatBadge");
     let unreadReplies = 0;
 
     function placeFabBadge() {
-        if (!fabMainBadge || !fabChatBadge) return;
-        const isOpen = fabGroup && fabGroup.classList.contains("open");
+        if (!fabMainBadge || !fabChatBadge || !fabGroup) return;
+        const isOpen = fabGroup.classList.contains("open");
         if (unreadReplies > 0) {
             if (isOpen) {
                 fabChatBadge.textContent = unreadReplies;
@@ -171,14 +170,9 @@
             fabChatBadge.style.display = "none";
         }
     }
+    window.placeFabBadge = placeFabBadge;   // used by the inline onclick
 
-    if (fabGroup && fabMain) {
-        fabMain.addEventListener("click", function (e) {
-            e.stopPropagation();
-            fabGroup.classList.toggle("open");
-            placeFabBadge();
-        });
-
+    if (fabGroup) {
         document.addEventListener("click", function (e) {
             if (!fabGroup.contains(e.target)) {
                 fabGroup.classList.remove("open");

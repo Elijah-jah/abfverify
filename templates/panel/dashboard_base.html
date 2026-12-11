@@ -326,7 +326,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <i class="fa-solid fa-headset"></i>
         <span class="fab-badge" id="fabChatBadge" style="display:none">0</span>
     </a>
-    <button type="button" class="fab-main" id="fabMain" aria-label="Support options">
+        <button type="button" class="fab-main" id="fabMain" aria-label="Support options" onclick="var g=document.getElementById('fabGroup');g.classList.toggle('open');if(window.placeFabBadge){placeFabBadge();}"></button>
         <i class="fa-solid fa-comments"></i>
         <span class="fab-badge" id="fabMainBadge" style="display:none">0</span>
     </button>
