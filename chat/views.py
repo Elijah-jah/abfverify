@@ -18,6 +18,11 @@ def _messages_json(chat, viewer):
     } for m in chat.messages.all()]
 
 
+def _mark_read_by_user(chat):
+    chat.messages.filter(is_read_by_user=False).exclude(
+        sender_id=chat.user_id).update(is_read_by_user=True)
+
+
 # =========================
 # USER SIDE
 # =========================
@@ -25,6 +30,8 @@ def _messages_json(chat, viewer):
 @login_required
 def chat_page(request):
     chat = SupportChat.objects.filter(user=request.user).first()
+    if chat:
+        _mark_read_by_user(chat)
     return render(request, "panel/chat.html", {"chat": chat})
 
 
@@ -43,7 +50,12 @@ def chat_send(request):
 
     chat, _ = SupportChat.objects.get_or_create(user=request.user)
     SupportMessage.objects.create(
-        chat=chat, sender=request.user, body=body, is_read_by_admin=False)
+        chat=chat,
+        sender=request.user,
+        body=body,
+        is_read_by_admin=False,
+        is_read_by_user=True,
+    )
 
     if is_ajax:
         return JsonResponse({"ok": True})
@@ -55,7 +67,19 @@ def chat_fetch(request):
     chat = SupportChat.objects.filter(user=request.user).first()
     if not chat:
         return JsonResponse({"messages": []})
+    _mark_read_by_user(chat)
     return JsonResponse({"messages": _messages_json(chat, request.user)})
+
+
+@login_required
+def user_chat_badge(request):
+    """Unread admin replies - feeds the FAB badge on the user side."""
+    chat = SupportChat.objects.filter(user=request.user).first()
+    if not chat:
+        return JsonResponse({"count": 0})
+    count = chat.messages.filter(
+        is_read_by_user=False).exclude(sender_id=request.user.id).count()
+    return JsonResponse({"count": count})
 
 
 # =========================
@@ -68,7 +92,6 @@ def _staff_only(user):
 
 
 def _customer_unread(chat):
-    """Unread messages written by the chat owner (the customer)."""
     return chat.messages.filter(
         is_read_by_admin=False, sender_id=chat.user_id).count()
 
@@ -92,6 +115,7 @@ def admin_chat_list(request):
         "rows": _chat_rows(),
         "active": None,
         "messages": [],
+        "show_today": False,
     })
 
 
@@ -99,13 +123,16 @@ def admin_chat_list(request):
 def admin_chat_detail(request, pk):
     _staff_only(request.user)
     chat = get_object_or_404(SupportChat, pk=pk)
-    # opening a thread marks the customer's messages as read
     chat.messages.filter(
         is_read_by_admin=False, sender_id=chat.user_id).update(is_read_by_admin=True)
+    msgs = list(chat.messages.all())
+    show_today = bool(msgs) and \
+        timezone.localtime(msgs[0].created_at).date() == timezone.localtime().date()
     return render(request, "panel/admin_chat.html", {
         "rows": _chat_rows(),
         "active": chat,
-        "messages": chat.messages.all(),
+        "messages": msgs,
+        "show_today": show_today,
     })
 
 
@@ -117,13 +144,17 @@ def admin_chat_reply(request, pk):
     body = (request.POST.get("body") or "").strip()
     if body and len(body) <= 2000:
         SupportMessage.objects.create(
-            chat=chat, sender=request.user, body=body, is_read_by_admin=True)
+            chat=chat,
+            sender=request.user,
+            body=body,
+            is_read_by_admin=True,
+            is_read_by_user=False,
+        )
     return redirect("admin_support_chat", pk=chat.pk)
 
 
 @login_required
 def admin_chat_fetch(request, pk):
-    """Poll endpoint for the open admin thread (no read-marking)."""
     _staff_only(request.user)
     chat = get_object_or_404(SupportChat, pk=pk)
     return JsonResponse({"messages": _messages_json(chat, request.user)})
@@ -131,7 +162,6 @@ def admin_chat_fetch(request, pk):
 
 @login_required
 def admin_chat_badge(request):
-    """Unread customer messages across all chats (feeds the floating icon)."""
     if not request.user.is_staff:
         return JsonResponse({"count": 0})
     count = SupportMessage.objects.filter(

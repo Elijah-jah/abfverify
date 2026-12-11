@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no, interactive-widget=resizes-content"/>
 <meta name="description" content="ABFverify - Secure SMS verification and virtual number platform">
 <meta property="og:title" content="ABFverify">
 <meta property="og:description" content="Secure SMS verification and virtual number platform">
@@ -123,7 +123,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 
         </button>
 
-        <!-- NEW: Boost Accounts -->
         <button
             onclick="location.href='{% url 'boost' %}'"
             class="{% if request.resolver_match.url_name == 'boost' %}active{% endif %}">
@@ -133,7 +132,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 
         </button>
 
-        <!-- NEW: Gift Sending -->
         <button
             onclick="location.href='{% url 'gift_sending' %}'"
             class="{% if request.resolver_match.url_name == 'gift_sending' %}active{% endif %}">
@@ -270,7 +268,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 <div class="toast-container"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
-<script src="{% static 'js/dashboard_base.js' %}?v=3"></script>
+<script src="{% static 'js/dashboard_base.js' %}?v=4"></script>
 <script src="{% static 'js/toast.js' %}"></script>
 
 {% if messages %}
@@ -326,9 +324,11 @@ document.addEventListener("DOMContentLoaded", function () {
     </button>
     <a href="{% url 'support_chat' %}" class="fab-sub fab-chat fab-pos-left" aria-label="Chat with support">
         <i class="fa-solid fa-headset"></i>
+        <span class="fab-badge" id="fabChatBadge" style="display:none">0</span>
     </a>
     <button type="button" class="fab-main" id="fabMain" aria-label="Support options">
         <i class="fa-solid fa-comments"></i>
+        <span class="fab-badge" id="fabMainBadge" style="display:none">0</span>
     </button>
     <span class="fab-caption">Make a Complaint</span>
 </div>
@@ -382,8 +382,6 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
 
 </div>
-
-<script src="{% static 'js/dashboard_base.js' %}?v=3"></script>
 
 {% block extra_js %}
 {% endblock %}

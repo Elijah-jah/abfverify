@@ -1173,3 +1173,24 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
     .fab-group.open .fab-pos-left{ transform: rotate(-90deg) translateY(-74px) rotate(90deg) scale(1); }
     .fab-caption{ font-size: 10px; padding: 3px 10px; }
 }
+
+/* FAB unread badge (moves between main circle and chat sub-icon) */
+.fab-badge{
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background: #e03131;
+    color: #ffffff;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    z-index: 3;
+    pointer-events: none;
+}

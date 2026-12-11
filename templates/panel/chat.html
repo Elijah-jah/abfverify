@@ -17,16 +17,16 @@
             <div class="chat-avatar"><i class="fa-solid fa-headset"></i></div>
             <div class="chat-head-text">
                 <h3>ABFverify Support Team</h3>
-                <p>{% if chat %}We usually reply within minutes.{% else %}Start a conversation — complaints about bad logs, failed orders, payments, anything.{% endif %}</p>
+                <p>We usually reply within minutes.</p>
             </div>
         </div>
 
         <div class="chat-msgs" id="chatMsgs">
             {% if chat %}
                 {% for m in chat.messages.all %}
-                <div class="chat-msg {% if m.sender_id == user.id %}mine{% endif %}">
+                <div class="chat-msg {% if m.sender_id == user.id %}mine{% endif %}" data-mid="{{ m.id }}">
                     <div class="chat-bubble">{{ m.body|linebreaksbr }}</div>
-                    <span class="chat-time">{{ m.created_at|date:"d M Y, H:i" }}</span>
+                    <span class="chat-meta">{{ m.created_at|date:"d M, H:i" }}{% if m.sender_id == user.id %}<i class="fa-solid fa-check-double ticks"></i>{% endif %}</span>
                 </div>
                 {% endfor %}
             {% else %}
@@ -37,11 +37,12 @@
             {% endif %}
         </div>
 
-        <form class="chat-form" id="chatForm" method="post" action="{% url 'support_chat_send' %}">
+        <form class="chat-composer" id="chatForm" method="post" action="{% url 'support_chat_send' %}">
             {% csrf_token %}
+            <button type="button" class="cico" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
             <input type="text" name="body" id="chatInput" maxlength="2000"
                    placeholder="Type your message..." autocomplete="off">
-            <button type="submit" id="chatSendBtn" aria-label="Send">
+            <button type="submit" class="send" id="chatSendBtn" aria-label="Send">
                 <i class="fa-solid fa-paper-plane"></i>
             </button>
         </form>
@@ -57,7 +58,7 @@
 }
 .chat-card{
     width: 100%;
-    max-width: 640px;
+    max-width: 680px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -65,12 +66,13 @@
     flex-direction: column;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
+    height: calc(100vh - 180px);
 }
 .chat-head{
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 16px 18px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--border);
     background: var(--card-2);
 }
@@ -90,28 +92,29 @@
 }
 .chat-back:hover{ color: var(--brand); border-color: var(--brand-border); }
 .chat-avatar{
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    background: linear-gradient(135deg, #2f80ed, #7c3aed);
     color: #fff;
-    font-size: 19px;
+    font-size: 18px;
 }
 .chat-head-text{ flex: 1; min-width: 0; }
-.chat-head-text h3{ margin: 0 0 3px; font-size: 16px; }
-.chat-head-text p{ margin: 0; font-size: 12.5px; color: var(--muted); }
+.chat-head-text h3{ margin: 0 0 2px; font-size: 15.5px; }
+.chat-head-text p{ margin: 0; font-size: 12px; color: var(--muted); }
 
 .chat-msgs{
-    height: 420px;
+    flex: 1;
     overflow-y: auto;
     padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    background: var(--card-2);
 }
 .chat-empty{
     margin: auto;
@@ -122,7 +125,7 @@
 }
 .chat-empty i{ font-size: 34px; display: block; margin-bottom: 10px; opacity: .6; }
 
-.chat-msg{ display: flex; flex-direction: column; max-width: 78%; }
+.chat-msg{ display: flex; flex-direction: column; max-width: 75%; }
 .chat-msg.mine{ align-self: flex-end; align-items: flex-end; }
 .chat-msg:not(.mine){ align-self: flex-start; align-items: flex-start; }
 .chat-bubble{
@@ -134,59 +137,86 @@
     white-space: pre-wrap;
 }
 .chat-msg.mine .chat-bubble{
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    background: linear-gradient(135deg, #2f80ed, #1c7ed6);
     color: #fff;
     border-bottom-right-radius: 4px;
 }
 .chat-msg:not(.mine) .chat-bubble{
-    background: var(--card-2);
+    background: var(--card);
     border: 1px solid var(--border);
     color: var(--text);
     border-bottom-left-radius: 4px;
 }
-.chat-time{ font-size: 10.5px; color: var(--muted); margin-top: 4px; }
-
-.chat-form{
+.chat-meta{
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
     display: flex;
-    gap: 10px;
-    padding: 14px;
-    border-top: 1px solid var(--border);
-    background: var(--card-2);
+    gap: 4px;
+    align-items: center;
 }
-/* 16px stops iOS Safari auto-zooming when the input is focused */
-.chat-form input{
+.chat-msg.mine .chat-meta{ justify-content: flex-end; }
+.chat-meta .ticks{ color: #53bdee; }
+
+.chat-composer{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+}
+.chat-composer .cico{
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.chat-composer input{
     flex: 1;
     min-width: 0;
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 12px 16px;
+    border-radius: 999px;
     border: 1px solid var(--border);
-    background: var(--card);
+    background: var(--card-2);
     color: var(--text);
     font-size: 16px;
     font-family: inherit;
     outline: none;
 }
-.chat-form input:focus{ border-color: var(--brand); }
-.chat-form input::placeholder{ font-size: 14px; }
-.chat-form button{
-    width: 48px;
-    min-width: 48px;
+.chat-composer input:focus{ border-color: var(--brand); }
+.chat-composer input::placeholder{ font-size: 14px; }
+.chat-composer .send{
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    background: linear-gradient(135deg, #2f80ed, #1c7ed6);
     color: #fff;
     font-size: 16px;
     cursor: pointer;
-    transition: transform .2s ease, filter .2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(47, 128, 237, .4);
+    transition: transform .15s ease;
 }
-.chat-form button:hover{ transform: translateY(-2px); filter: brightness(1.08); }
-.chat-form button:disabled{ opacity: .6; cursor: not-allowed; transform: none; }
+.chat-composer .send:hover{ transform: scale(1.06); }
+.chat-composer .send:disabled{ opacity: .6; cursor: not-allowed; transform: none; }
 
 @media (max-width: 640px){
-    .chat-wrap{ padding: 0 0 20px; }
-    .chat-card{ border-radius: 0; border-left: none; border-right: none; }
-    .chat-msgs{ height: 55vh; }
-    .chat-msg{ max-width: 88%; }
+    .chat-wrap{ padding: 0; }
+    .chat-card{ border-radius: 0; border: none; height: calc(100vh - 64px); }
+    .chat-msg{ max-width: 84%; }
 }
 </style>
 
@@ -204,19 +234,26 @@
     scrollBottom();
 
     function render(msgs){
-        if(msgs.length === box.querySelectorAll('.chat-msg').length) return;
+        var current = box.querySelectorAll('.chat-msg').length;
+        if(msgs.length === current) return;
         box.innerHTML = '';
         msgs.forEach(function(m){
             var row = document.createElement('div');
             row.className = 'chat-msg' + (m.mine ? ' mine' : '');
+            row.setAttribute('data-mid', m.id);
             var bubble = document.createElement('div');
             bubble.className = 'chat-bubble';
             bubble.textContent = m.body;
-            var time = document.createElement('span');
-            time.className = 'chat-time';
-            time.textContent = m.time;
+            var meta = document.createElement('span');
+            meta.className = 'chat-meta';
+            meta.textContent = m.time;
+            if(m.mine){
+                var ticks = document.createElement('i');
+                ticks.className = 'fa-solid fa-check-double ticks';
+                meta.appendChild(ticks);
+            }
             row.appendChild(bubble);
-            row.appendChild(time);
+            row.appendChild(meta);
             box.appendChild(row);
         });
         scrollBottom();
@@ -261,7 +298,6 @@
         });
     }
 
-    // covers BOTH clicking the plane icon and pressing Enter in the input
     form.addEventListener('submit', function(e){ e.preventDefault(); doSend(); });
     btn.addEventListener('click', function(e){ e.preventDefault(); doSend(); });
 })();

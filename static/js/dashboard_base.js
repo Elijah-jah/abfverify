@@ -1,6 +1,7 @@
 /* =========================================================
    ABFverify — Dashboard Base JS  (Redesigned)
    Sidebar / theme / logout modal / notice modal / FAB group
+   + FAB unread-reply badge (moves between main + chat icons)
 ========================================================= */
 
 (function () {
@@ -142,37 +143,73 @@
 
     /* =============================
        FAB GROUP (support / redeem / telegram)
-       Tap main circle -> sub icons fan out.
-       Tap anywhere else or Escape -> collapse.
+       + unread-reply badge: on main circle; while open, on the
+       chat sub-icon; back on main circle when closed.
     ============================= */
 
     const fabGroup = document.getElementById("fabGroup");
     const fabMain = document.getElementById("fabMain");
+    const fabMainBadge = document.getElementById("fabMainBadge");
+    const fabChatBadge = document.getElementById("fabChatBadge");
+    let unreadReplies = 0;
+
+    function placeFabBadge() {
+        if (!fabMainBadge || !fabChatBadge) return;
+        const isOpen = fabGroup && fabGroup.classList.contains("open");
+        if (unreadReplies > 0) {
+            if (isOpen) {
+                fabChatBadge.textContent = unreadReplies;
+                fabChatBadge.style.display = "flex";
+                fabMainBadge.style.display = "none";
+            } else {
+                fabMainBadge.textContent = unreadReplies;
+                fabMainBadge.style.display = "flex";
+                fabChatBadge.style.display = "none";
+            }
+        } else {
+            fabMainBadge.style.display = "none";
+            fabChatBadge.style.display = "none";
+        }
+    }
 
     if (fabGroup && fabMain) {
         fabMain.addEventListener("click", function (e) {
             e.stopPropagation();
             fabGroup.classList.toggle("open");
+            placeFabBadge();
         });
 
-        // tap anywhere else on the screen -> collapse back
         document.addEventListener("click", function (e) {
             if (!fabGroup.contains(e.target)) {
                 fabGroup.classList.remove("open");
+                placeFabBadge();
             }
         });
 
         document.addEventListener("keydown", function (e) {
             if (e.key === "Escape") {
                 fabGroup.classList.remove("open");
+                placeFabBadge();
             }
         });
     }
 
+    function pollUserBadge() {
+        fetch("/support-chat/badge/")
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                unreadReplies = d.count || 0;
+                placeFabBadge();
+            })
+            .catch(function () {});
+    }
+
+    pollUserBadge();
+    setInterval(pollUserBadge, 15000);
+
 
     /* =============================
        REDEEM MODAL OPEN (gift FAB sub-button)
-       Opens the redeem card when the gift icon is tapped.
     ============================= */
 
     const redeemBtn = document.getElementById("redeemFloatBtn");
@@ -183,7 +220,7 @@
         redeemBtn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (fabGroup) fabGroup.classList.remove("open");  // collapse the arc
+            if (fabGroup) fabGroup.classList.remove("open");
             redeemModal.classList.add("show");
             redeemModal.style.display = "flex";
             document.body.style.overflow = "hidden";
