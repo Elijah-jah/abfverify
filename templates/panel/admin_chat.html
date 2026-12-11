@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Support Inbox — ABFverify</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -75,7 +75,7 @@ button{font-family:inherit;}
 .composer .send:hover{transform:scale(1.06);}
 
 @media (max-width:820px){
-    .wrap{grid-template-columns:1fr;padding:0;gap:0;}
+    .wrap{grid-template-columns:1fr;padding:0;gap:0;height:auto;}
     .list,.thread{border-radius:0;border:none;}
     .wrap.in-chat .list{display:none;}
     .wrap:not(.in-chat) .thread{display:none;}
@@ -83,6 +83,17 @@ button{font-family:inherit;}
     .msg{max-width:82%;}
     .topbar{padding:0 12px;}
     .tb-brand{font-size:.95rem;}
+    /* fixed in-chat layout: static thread header, composer above the
+       keyboard, only the message list scrolls */
+    .wrap.in-chat .thread{
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        min-height: 0;
+        z-index: 600;
+    }
+    .composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
 </style>
 </head>
@@ -90,7 +101,6 @@ button{font-family:inherit;}
 
 <header class="topbar">
     <div class="tb-brand"><i class="fa-solid fa-headset"></i> Support Inbox</div>
-    <!-- If your custom admin home has a different URL name, change 'dashboard' below -->
     <a class="tb-dash" href="{% url 'admin:index' %}"><i class="fa-solid fa-table-cells-large"></i> Dashboard</a>
     <div class="tb-right">
         <span class="tb-ico" title="Notifications"><i class="fa-regular fa-bell"></i></span>
@@ -124,7 +134,7 @@ button{font-family:inherit;}
         </div>
     </aside>
 
-    <section class="thread">
+    <section class="thread" id="adthread">
         {% if active %}
         <div class="th-head">
             <a class="th-back" href="{% url 'admin_support_chats' %}"><i class="fa-solid fa-arrow-left"></i></a>
@@ -179,6 +189,22 @@ button{font-family:inherit;}
                 }).catch(function(){});
             }
             setInterval(poll,5000);
+
+            /* iOS Safari: shrink the thread to the REAL visible height
+               (keyboard included) so the header stays static and the
+               reply box sits above the keyboard */
+            if (window.visualViewport) {
+                var vv = window.visualViewport;
+                var th = document.getElementById('adthread');
+                function fitThread(){
+                    if (window.innerWidth > 820) { th.style.height = ''; return; }
+                    th.style.height = Math.max(220, vv.height - 60) + 'px';
+                }
+                vv.addEventListener('resize', fitThread);
+                vv.addEventListener('scroll', fitThread);
+                window.addEventListener('resize', fitThread);
+                fitThread();
+            }
 
             var filter=document.getElementById('rowFilter');
             if(filter){

@@ -8,7 +8,7 @@
 {% block content %}
 
 <div class="chat-wrap">
-    <div class="chat-card">
+    <div class="chat-card" id="chatCard">
 
         <div class="chat-head">
             <a href="{% url 'dashboard' %}" class="chat-back" aria-label="Back to dashboard">
@@ -220,7 +220,7 @@
 @media (max-width: 640px){
     .chat-wrap{ padding: 0; }
     /* fixed layout: header static at top, composer above Safari's
-       bottom toolbar, only the message list scrolls */
+       toolbar/keyboard, only the message list scrolls */
     .chat-card{
         position: fixed;
         top: 64px;
@@ -233,6 +233,7 @@
         z-index: 600;
     }
     .chat-msg{ max-width: 84%; }
+    .chat-composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
 </style>
 
@@ -316,6 +317,22 @@
 
     form.addEventListener('submit', function(e){ e.preventDefault(); doSend(); });
     btn.addEventListener('click', function(e){ e.preventDefault(); doSend(); });
+
+    /* iOS Safari: shrink the card to the REAL visible height (keyboard
+       included) so the header stays static and the composer sits above
+       the keyboard */
+    if (window.visualViewport) {
+        var vv = window.visualViewport;
+        var card = document.getElementById('chatCard');
+        function fitCard(){
+            if (window.innerWidth > 640) { card.style.height = ''; return; }
+            card.style.height = Math.max(240, vv.height - 64) + 'px';
+        }
+        vv.addEventListener('resize', fitCard);
+        vv.addEventListener('scroll', fitCard);
+        window.addEventListener('resize', fitCard);
+        fitCard();
+    }
 })();
 </script>
 
