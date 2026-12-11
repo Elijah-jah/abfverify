@@ -319,7 +319,8 @@ document.addEventListener("DOMContentLoaded", function () {
     <a href="https://t.me/abflogs" target="_blank" class="fab-sub fab-telegram fab-pos-up" aria-label="Telegram support">
         <i class="fa-brands fa-telegram"></i>
     </a>
-    <button type="button" class="fab-sub fab-gift fab-pos-diag" id="redeemFloatBtn" aria-label="Redeem ABFverify code">
+        <button type="button" class="fab-sub fab-gift fab-pos-diag" id="redeemFloatBtn" aria-label="Redeem ABFverify code"
+        onclick="event.stopPropagation();var m=document.getElementById('redeemModal');m.style.display='flex';m.classList.add('show');document.body.style.overflow='hidden';var g=document.getElementById('fabGroup');g.classList.remove('open');if(window.placeFabBadge){placeFabBadge();}">
         <i class="fa-solid fa-gift"></i>
     </button>
     <a href="{% url 'support_chat' %}" class="fab-sub fab-chat fab-pos-left" aria-label="Chat with support">

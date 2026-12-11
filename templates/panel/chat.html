@@ -156,7 +156,7 @@
     align-items: center;
 }
 .chat-msg.mine .chat-meta{ justify-content: flex-end; }
-.chat-meta .ticks{ color: #53bdee; }
+.chat-meta .ticks{ color: #53bdeb; }
 
 .chat-composer{
     display: flex;
@@ -180,6 +180,7 @@
     align-items: center;
     justify-content: center;
 }
+/* 16px = iOS Safari will not zoom when the input is focused */
 .chat-composer input{
     flex: 1;
     min-width: 0;
@@ -213,9 +214,24 @@
 .chat-composer .send:hover{ transform: scale(1.06); }
 .chat-composer .send:disabled{ opacity: .6; cursor: not-allowed; transform: none; }
 
+/* the FAB group must not appear on the chat page itself */
+.fab-group{ display: none !important; }
+
 @media (max-width: 640px){
     .chat-wrap{ padding: 0; }
-    .chat-card{ border-radius: 0; border: none; height: calc(100vh - 64px); }
+    /* fixed layout: header static at top, composer above Safari's
+       bottom toolbar, only the message list scrolls */
+    .chat-card{
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: auto;
+        border-radius: 0;
+        border: none;
+        z-index: 600;
+    }
     .chat-msg{ max-width: 84%; }
 }
 </style>
