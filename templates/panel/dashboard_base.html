@@ -324,12 +324,12 @@ document.addEventListener("DOMContentLoaded", function () {
     </button>
     <a href="{% url 'support_chat' %}" class="fab-sub fab-chat fab-pos-left" aria-label="Chat with support">
         <i class="fa-solid fa-headset"></i>
-        <span class="fab-badge" id="fabChatBadge" style="display:none">0</span>
+        <span class="fab-badge" id="fabChatBadge"{% if support_badge_count > 0 %} style="display:flex"{% endif %}>{{ support_badge_count|default:0 }}</span>
     </a>
     <button type="button" class="fab-main" id="fabMain" aria-label="Support options"
         onclick="event.stopPropagation();var g=document.getElementById('fabGroup');g.classList.toggle('open');if(window.placeFabBadge){placeFabBadge();}">
         <i class="fa-solid fa-comments"></i>
-        <span class="fab-badge" id="fabMainBadge" style="display:none">0</span>
+        <span class="fab-badge" id="fabMainBadge"{% if support_badge_count > 0 %} style="display:flex"{% endif %}>{{ support_badge_count|default:0 }}</span>
     </button>
     <span class="fab-caption">Make a Complaint</span>
 </div>

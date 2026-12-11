@@ -97,6 +97,7 @@ TEMPLATES = [
                 "gifts.context_processors.pending_gift_orders",
                 "siteconfig.context_processors.site_settings",
                 "siteconfig.context_processors.admin_home_stats",
+                "chat.context_processors.support_badge",
             ],
         },
     },

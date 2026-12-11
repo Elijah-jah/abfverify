@@ -19,8 +19,16 @@ def _messages_json(chat, viewer):
 
 
 def _mark_read_by_user(chat):
+    # the user is looking at the chat -> admin replies count as seen
     chat.messages.filter(is_read_by_user=False).exclude(
         sender_id=chat.user_id).update(is_read_by_user=True)
+
+
+def _touch_chat(chat):
+    """Keep updated_at = time of latest activity (auto_now fires only when
+    the chat row itself is saved, not when a message is added). Drives both
+    inbox ordering and the 3-day cleanup."""
+    SupportChat.objects.filter(pk=chat.pk).update(updated_at=timezone.now())
 
 
 # =========================
@@ -56,6 +64,7 @@ def chat_send(request):
         is_read_by_admin=False,
         is_read_by_user=True,
     )
+    _touch_chat(chat)
 
     if is_ajax:
         return JsonResponse({"ok": True})
@@ -73,7 +82,7 @@ def chat_fetch(request):
 
 @login_required
 def user_chat_badge(request):
-    """Unread admin replies - feeds the FAB badge on the user side."""
+    """Unread admin replies - feeds the FAB badge."""
     chat = SupportChat.objects.filter(user=request.user).first()
     if not chat:
         return JsonResponse({"count": 0})
@@ -150,6 +159,7 @@ def admin_chat_reply(request, pk):
             is_read_by_admin=True,
             is_read_by_user=False,
         )
+        _touch_chat(chat)
     return redirect("admin_support_chat", pk=chat.pk)
 
 
