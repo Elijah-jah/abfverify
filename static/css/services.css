@@ -765,10 +765,9 @@ body.light{
     .logs-search-wrap input { font-size: 16px; }
 }
 /* =========================
-   BULK QUANTITY + TOTAL (Confirm Purchase card)
-   Theme-aware: uses the panel variables, works in dark + light.
-   The modal is a centered flex column, so every row below needs
-   width:100% or it shrinks to its content (that was the jammed Total).
+   BULK QUANTITY + TOTAL (Confirm Purchase card) — v2
+   Theme-aware (dark + light). Rows are width:100% because the modal is
+   a centered flex column and would otherwise shrink them to content.
 ========================= */
 
 .lm-qty{
@@ -777,43 +776,66 @@ body.light{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin: 14px 0 0;
-    padding: 12px 14px;
+    gap: 14px;
+    margin: 16px 0 0;
+    padding: 12px 16px;
     background: var(--accent-soft);
     border: 1px solid var(--accent-line);
-    border-radius: 12px;
+    border-radius: 14px;
 }
-.lm-qty-label{ font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
-.lm-qty-ctrl{ display: flex; align-items: center; gap: 8px; }
-.lm-qty-ctrl button{
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+.lm-qty-label{
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+}
+/* segmented stepper: -  [ n ]  + inside one pill */
+.lm-qty-ctrl{
+    display: flex;
+    align-items: center;
     background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    flex: 0 0 auto;
+}
+.lm-qty-ctrl button{
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
     color: var(--text);
     font-size: 18px;
     font-weight: 700;
     cursor: pointer;
     line-height: 1;
-    transition: background .15s, border-color .15s, color .15s;
+    transition: background .15s, color .15s;
 }
-.lm-qty-ctrl button:hover{ border-color: var(--accent); color: var(--accent); }
+.lm-qty-ctrl button:hover{ background: var(--accent-soft); color: var(--accent); }
+.lm-qty-ctrl button:active{ background: var(--accent-line); }
 .lm-qty-ctrl input{
-    width: 56px;
-    height: 34px;
+    width: 52px;
+    height: 38px;
     text-align: center;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
     background: var(--bg);
     color: var(--text);
     font-size: 15px;
     font-weight: 700;
     outline: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
-.lm-qty-ctrl input:focus{ border-color: var(--accent); }
-.lm-qty-max{ font-size: 11px; color: var(--muted); white-space: nowrap; }
+.lm-qty-ctrl input::-webkit-outer-spin-button,
+.lm-qty-ctrl input::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
+.lm-qty-ctrl input:focus{ background: var(--card); }
+.lm-qty-max{
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+}
 
 .lm-total{
     width: 100%;
@@ -823,7 +845,7 @@ body.light{
     justify-content: space-between;
     gap: 12px;
     margin: 12px 0 0;
-    padding: 12px 16px;
+    padding: 13px 18px;
     background: var(--grad);
     border-radius: 12px;
     color: #ffffff;
@@ -831,11 +853,15 @@ body.light{
 .lm-total span{
     font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: .6px;
+    letter-spacing: .7px;
     text-transform: uppercase;
     opacity: .85;
 }
-.lm-total strong{ font-size: 17px; font-weight: 700; }
+.lm-total strong{
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;   /* digits don't jitter as total changes */
+}
 
 /* one credential line per unit on the success card */
 .lm-cred-line{
@@ -845,8 +871,15 @@ body.light{
 }
 .lm-cred-line:last-child{ border-bottom: none; }
 
+/* ---------- mobile: bigger touch targets, no zoom on focus ---------- */
 @media (max-width: 575.98px){
+    .lm-qty{ padding: 12px; gap: 10px; }
+    .lm-qty-ctrl button{ width: 42px; height: 42px; }
+    .lm-qty-ctrl input{ width: 48px; height: 42px; font-size: 16px; }
+}
+
+/* very small phones: let the row breathe */
+@media (max-width: 400px){
     .lm-qty{ flex-wrap: wrap; row-gap: 8px; }
-    /* 16px stops iOS zooming when the quantity input is tapped */
-    .lm-qty-ctrl input{ font-size: 16px; }
+    .lm-qty-max{ width: 100%; text-align: right; }
 }
