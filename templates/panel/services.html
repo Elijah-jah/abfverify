@@ -7,7 +7,7 @@
 {% block section_title %}Marketplace{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/services.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/services.css' %}?v=8">
 {% endblock %}
 
 {% block content %}
@@ -111,9 +111,10 @@
 
         <div class="lm-price" id="modalPrice">&#8358;0.00</div>
 
-        <!-- bulk quantity stepper (only for allow_bulk groups) -->
+        <!-- bulk quantity row (only for allow_bulk groups): cart + Qty + stepper + max -->
         <div class="lm-qty" id="qtyRow" hidden>
-            <span class="lm-qty-label">Quantity</span>
+            <span class="lm-qty-cart"><i class="bi bi-cart3"></i></span>
+            <span class="lm-qty-label">Qty</span>
             <div class="lm-qty-ctrl">
                 <button type="button" id="qtyMinus" aria-label="Decrease">&minus;</button>
                 <input type="number" id="qtyInput" value="1" min="1" step="1">
