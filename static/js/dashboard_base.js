@@ -234,3 +234,17 @@
     }
 
 })();
+
+
+function pollUserBadge() {
+    fetch("/support-chat/badge/")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            unreadReplies = d.count || 0;
+            placeFabBadge();          // shows/moves/hides the badge live
+        })
+        .catch(function () {});
+}
+
+pollUserBadge();
+setInterval(pollUserBadge, 15000);   // <- checks every 15 seconds
