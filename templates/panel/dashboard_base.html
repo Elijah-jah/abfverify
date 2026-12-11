@@ -340,7 +340,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="redeem-box">
 
-        <button type="button" class="redeem-close" data-redeem-close aria-label="Close">
+        <button type="button" class="redeem-close" data-redeem-close aria-label="Close"
+            onclick="var m=document.getElementById('redeemModal');m.classList.remove('show');m.style.display='none';document.body.style.overflow='';">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
