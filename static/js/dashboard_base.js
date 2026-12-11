@@ -36,7 +36,7 @@
 
 
     /* =============================
-       THEME TOGGLE
+       THEME TOGGLE  (dark / light)
     ============================= */
 
     const themeToggle = document.getElementById("themeToggle");
