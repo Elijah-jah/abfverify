@@ -7,65 +7,7 @@
 {% block section_title %}Marketplace{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/services.css' %}">
-<style>
-/* ---- bulk quantity (self-contained; does not touch services.css) ---- */
-.lm-qty{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 14px 0 0;
-    padding: 12px 14px;
-    background: #f6f9ff;
-    border: 1px solid #e2e9f5;
-    border-radius: 12px;
-}
-.lm-qty-label{ font-size: 13px; font-weight: 600; color: #475569; }
-.lm-qty-ctrl{ display: flex; align-items: center; gap: 8px; }
-.lm-qty-ctrl button{
-    width: 34px; height: 34px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    line-height: 1;
-    transition: background .15s, border-color .15s;
-}
-.lm-qty-ctrl button:hover{ background: #eef4ff; border-color: #93c5fd; }
-.lm-qty-ctrl input{
-    width: 58px; height: 34px;
-    text-align: center;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    font-size: 15px;
-    font-weight: 700;
-    color: #0f172a;
-    outline: none;
-}
-.lm-qty-ctrl input:focus{ border-color: #3b82f6; }
-.lm-qty-max{ font-size: 11px; color: #64748b; }
-.lm-total{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 12px 0 0;
-    padding: 12px 14px;
-    background: #0f172a;
-    border-radius: 12px;
-    color: #ffffff;
-}
-.lm-total span{ font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; opacity: .75; }
-.lm-total strong{ font-size: 17px; }
-.lm-cred-line{ display: block; padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,.35); }
-.lm-cred-line:last-child{ border-bottom: none; }
-@media (max-width: 480px){
-    .lm-qty{ flex-wrap: wrap; }
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/services.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
