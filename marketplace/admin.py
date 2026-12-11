@@ -26,10 +26,12 @@ class LogSubCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(LogProduct)
 class LogProductAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "sub_category", "price", "stock_display")
-    list_filter = ("category", "sub_category")
+    list_display = ("title", "category", "sub_category", "price", "stock_display",
+                    "allow_bulk", "max_per_order")
+    list_filter = ("category", "sub_category", "allow_bulk")
     search_fields = ("title", "description")
     ordering = ("-created_at",)
+    list_editable = ("price", "allow_bulk", "max_per_order")
 
     @admin.display(description="Stock")
     def stock_display(self, obj):
@@ -46,7 +48,8 @@ class LogItemAdmin(admin.ModelAdmin):
 
 @admin.register(LogPurchase)
 class LogPurchaseAdmin(admin.ModelAdmin):
-    list_display = ("order_id", "user", "product_title", "uid", "price", "created_at")
+    list_display = ("order_id", "user", "product_title", "uid", "price",
+                    "quantity", "created_at")
     search_fields = ("order_id", "product_title", "uid", "user__email")
     ordering = ("-created_at",)
     readonly_fields = ("order_id",)

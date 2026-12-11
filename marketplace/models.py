@@ -73,6 +73,17 @@ class LogProduct(models.Model):
     )
     price = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to=log_image_path, blank=True, null=True)
+
+    # ---- bulk buying ----
+    allow_bulk = models.BooleanField(
+        default=False,
+        help_text="Show a quantity selector on the buy card for this group"
+    )
+    max_per_order = models.PositiveIntegerField(
+        default=10,
+        help_text="Maximum units a customer can buy in one order (bulk only)"
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -141,7 +152,7 @@ class LogOrderCounter(models.Model):
 
 
 class LogPurchase(models.Model):
-    """Snapshot of a sold log."""
+    """Snapshot of a sale (one row per order, even for bulk orders)."""
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -151,7 +162,8 @@ class LogPurchase(models.Model):
         max_length=20, unique=True, editable=False
     )
     log_item = models.ForeignKey(
-        LogItem, on_delete=models.CASCADE, related_name="purchases"
+        LogItem, on_delete=models.CASCADE, related_name="purchases",
+        help_text="First cred line delivered (bulk orders deliver more - see credentials snapshot)"
     )
     product_title = models.CharField(max_length=200)
     product_description = models.TextField(blank=True, default="")
@@ -166,6 +178,11 @@ class LogPurchase(models.Model):
     two_fa = models.CharField(max_length=255, blank=True, default="")
     recovery_email = models.CharField(max_length=255, blank=True, default="")
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField(default=1)
+    credentials_text = models.TextField(
+        blank=True, default="",
+        help_text="All delivered cred lines joined by newlines (bulk orders)"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -177,10 +194,12 @@ class LogPurchase(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.order_id} — {self.product_title}"
+        return f"{self.order_id} — {self.product_title} x{self.quantity}"
 
     @property
     def creds(self):
+        if self.credentials_text:
+            return self.credentials_text
         return build_creds(
             self.uid, self.password,
             self.email_password, self.two_fa, self.recovery_email
