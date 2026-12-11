@@ -55,7 +55,6 @@
         localStorage.setItem("theme", isLight ? "light" : "dark");
     }
 
-    // Initial theme: saved preference > system preference > light
     const savedTheme = localStorage.getItem("theme");
 
     if (savedTheme === "light" || savedTheme === "dark") {
@@ -143,8 +142,7 @@
     /* =============================
        FAB helpers:
        - badge placement (called by the inline onclick too)
-       - collapse when tapping elsewhere / Escape
-       (the open/close TOGGLE lives inline on the button in the HTML)
+       - collapse on ANY tap/click outside the FAB
     ============================= */
 
     const fabGroup = document.getElementById("fabGroup");
@@ -170,21 +168,27 @@
             fabChatBadge.style.display = "none";
         }
     }
-    window.placeFabBadge = placeFabBadge;   // used by the inline onclick
+    window.placeFabBadge = placeFabBadge;
+
+    function closeFab() {
+        if (!fabGroup) return;
+        if (fabGroup.classList.contains("open")) {
+            fabGroup.classList.remove("open");
+            placeFabBadge();
+        }
+    }
 
     if (fabGroup) {
+        // press ANYTHING else on the screen -> collapse
         document.addEventListener("click", function (e) {
-            if (!fabGroup.contains(e.target)) {
-                fabGroup.classList.remove("open");
-                placeFabBadge();
-            }
+            if (!fabGroup.contains(e.target)) closeFab();
         });
+        document.addEventListener("touchstart", function (e) {
+            if (!fabGroup.contains(e.target)) closeFab();
+        }, { passive: true });
 
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") {
-                fabGroup.classList.remove("open");
-                placeFabBadge();
-            }
+            if (e.key === "Escape") closeFab();
         });
     }
 
