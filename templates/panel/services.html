@@ -7,7 +7,7 @@
 {% block section_title %}Marketplace{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/services.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/services.css' %}?v=12">
 {% endblock %}
 
 {% block content %}
@@ -248,10 +248,10 @@
     function close(el) { el.hidden = true; document.body.style.overflow = ""; }
 
     [buyModal, logModal].forEach(function (m) {
-        m.addEventListener("click", function (e) { if (e.target === m) close(m); });
+        m.addEventListener("click", function (e) { if (e.target === m) { unlockZoom(); close(m); } });
     });
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") { if (!buyModal.hidden) close(buyModal); if (!logModal.hidden) close(logModal); }
+        if (e.key === "Escape") { if (!buyModal.hidden) { unlockZoom(); close(buyModal); } if (!logModal.hidden) close(logModal); }
     });
 
     function naira(v) {
@@ -260,6 +260,23 @@
 
     function escapeAttr(s) {
         return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+        /* ---------- ZOOM LOCK while the bulk confirm card is open ----------
+       iOS double-tap zooms the page; while bulk is on we lock the
+       viewport, and restore it the moment the card closes. */
+    var viewportMeta = document.querySelector('meta[name="viewport"]');
+    var viewportOrig = viewportMeta ? viewportMeta.content : "";
+
+    function lockZoom() {
+        if (viewportMeta) {
+            viewportMeta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+        }
+    }
+    function unlockZoom() {
+        if (viewportMeta && viewportOrig) {
+            viewportMeta.content = viewportOrig;
+        }
     }
 
     /* ---------- BULK HELPERS ---------- */
@@ -368,11 +385,12 @@
             modalYesBtn.disabled = stock <= 0;
             modalYesBtn.textContent = stock > 0 ? "Yes, Continue" : "Sold Out";
 
+            if (bulkOn) { lockZoom(); }
             open(buyModal);
         });
     });
 
-    modalNoBtn.addEventListener("click", function () { close(buyModal); });
+    modalNoBtn.addEventListener("click", function () { unlockZoom(); close(buyModal); });
 
     modalYesBtn.addEventListener("click", function () {
         if (!currentCard || modalYesBtn.disabled) { return; }
@@ -406,7 +424,8 @@
         })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-            if (data.success) {
+                if (data.success) {
+                unlockZoom();
                 close(buyModal);
 
                 if (data.order_id) { logOrderId.textContent = data.order_id; logOrderId.hidden = false; }

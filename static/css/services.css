@@ -889,3 +889,5 @@ body.light{
     .lm-qty{ flex-wrap: wrap; row-gap: 8px; }
     .lm-qty-total{ width: 100%; justify-content: flex-end; }
 }
+/* stop double-tap zoom on the confirm card (esp. the − / + stepper) */
+.mp-overlay, .lm-qty, .lm-qty-ctrl button{ touch-action: manipulation; }
