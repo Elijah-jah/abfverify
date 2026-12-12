@@ -7,7 +7,7 @@
 {% block section_title %}Marketplace{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/services.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'css/services.css' %}?v=11">
 {% endblock %}
 
 {% block content %}
@@ -351,6 +351,10 @@
             qtyInput.value = 1;
             qtyInput.max = bulkMax;
             refreshTotal();
+
+            /* bulk: hide the standalone unit price - the Total in the
+               Qty row is the only price shown */
+            modalPrice.style.display = bulkOn ? "none" : "";
 
             /* Fill the circle with the product image, or fall back to ? icon */
             var img = card.getAttribute("data-image");

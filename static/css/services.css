@@ -344,7 +344,9 @@ body.light{
 .lm-icon-img{
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 12px;
+    background: #ffffff;
     border-radius: 50%;
     display: block;
 }
@@ -766,10 +768,11 @@ body.light{
 }
 
 /* =========================
-   BULK QUANTITY + TOTAL (Confirm Purchase card) — v4
-   ONE flex container: left sub-container = Qty + stepper, right
-   sub-container = Total price. No cart icon, no separate total bar.
-   The row's height is the Qty (stepper) height; Total sits inline right.
+   BULK QUANTITY + TOTAL (Confirm Purchase card) — v5
+   ONE flex container: left = Qty + stepper, right = Total price.
+   Stepper is a crisp 10px-radius control with a 16px input (no iOS
+   zoom). Bulk products hide the standalone unit price (JS toggles it);
+   the Total here is the only price shown.
    Theme-aware (dark + light). width:100% because the modal is a
    centered flex column and would otherwise shrink the row to content.
 ========================= */
@@ -799,13 +802,13 @@ body.light{
     color: var(--text);
     white-space: nowrap;
 }
-/* segmented stepper: -  [ n ]  + inside one pill */
+/* segmented stepper: -  [ n ]  + in one crisp control (10px radius, 16px input = no iOS zoom) */
 .lm-qty-ctrl{
     display: flex;
     align-items: center;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 10px;
     overflow: hidden;
     flex: 0 0 auto;
 }
@@ -832,7 +835,7 @@ body.light{
     border-right: 1px solid var(--border);
     background: var(--bg);
     color: var(--text);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     outline: none;
     -moz-appearance: textfield;
@@ -872,12 +875,12 @@ body.light{
 }
 .lm-cred-line:last-child{ border-bottom: none; }
 
-/* ---------- mobile: bigger touch targets, no zoom on focus ---------- */
+/* ---------- mobile: bigger touch targets (16px input already = no zoom) ---------- */
 @media (max-width: 575.98px){
     .lm-qty{ padding: 12px; gap: 10px; }
     .lm-qty-left{ gap: 10px; }
     .lm-qty-ctrl button{ width: 42px; height: 42px; }
-    .lm-qty-ctrl input{ width: 48px; height: 42px; font-size: 16px; }
+    .lm-qty-ctrl input{ width: 48px; height: 42px; }
     .lm-qty-total strong{ font-size: 16px; }
 }
 
