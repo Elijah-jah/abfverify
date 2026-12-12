@@ -7,7 +7,7 @@
 {% block section_title %}Marketplace{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/services.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'css/services.css' %}?v=10">
 {% endblock %}
 
 {% block content %}
@@ -111,20 +111,20 @@
 
         <div class="lm-price" id="modalPrice">&#8358;0.00</div>
 
-        <!-- bulk quantity row (only for allow_bulk groups): cart + Qty + stepper + max -->
+        <!-- bulk row (only for allow_bulk groups): left = Qty + stepper, right = Total -->
         <div class="lm-qty" id="qtyRow" hidden>
-            <span class="lm-qty-cart"><i class="bi bi-cart3"></i></span>
-            <span class="lm-qty-label">Qty</span>
-            <div class="lm-qty-ctrl">
-                <button type="button" id="qtyMinus" aria-label="Decrease">&minus;</button>
-                <input type="number" id="qtyInput" value="1" min="1" step="1">
-                <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+            <div class="lm-qty-left">
+                <span class="lm-qty-label">Qty</span>
+                <div class="lm-qty-ctrl">
+                    <button type="button" id="qtyMinus" aria-label="Decrease">&minus;</button>
+                    <input type="number" id="qtyInput" value="1" min="1" step="1">
+                    <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+                </div>
             </div>
-            <span class="lm-qty-max" id="qtyMaxNote"></span>
-        </div>
-        <div class="lm-total" id="totalRow" hidden>
-            <span>Total</span>
-            <strong id="modalTotal">&#8358;0.00</strong>
+            <div class="lm-qty-total">
+                <span class="lm-qty-total-label">Total</span>
+                <strong id="modalTotal">&#8358;0.00</strong>
+            </div>
         </div>
 
         <!-- format hint -->
@@ -216,8 +216,6 @@
     var qtyMinus = document.getElementById("qtyMinus");
     var qtyPlus = document.getElementById("qtyPlus");
     var qtyInput = document.getElementById("qtyInput");
-    var qtyMaxNote = document.getElementById("qtyMaxNote");
-    var totalRow = document.getElementById("totalRow");
     var modalTotal = document.getElementById("modalTotal");
 
     var logOrderId = document.getElementById("logOrderId");
@@ -278,7 +276,6 @@
         if (!bulkOn) return;
         var q = currentQty();
         modalTotal.textContent = naira(unitPrice * q);
-        qtyMaxNote.textContent = "max " + bulkMax;
     }
 
     qtyMinus.addEventListener("click", function () {
@@ -351,7 +348,6 @@
             if (stock > 0 && bulkMax > stock) bulkMax = stock;
 
             qtyRow.hidden = !bulkOn;
-            totalRow.hidden = !bulkOn;
             qtyInput.value = 1;
             qtyInput.max = bulkMax;
             refreshTotal();

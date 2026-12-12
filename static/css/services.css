@@ -766,10 +766,12 @@ body.light{
 }
 
 /* =========================
-   BULK QUANTITY + TOTAL (Confirm Purchase card) — v3
-   Design-matched: cart icon + "Qty" row, segmented stepper, gradient total.
-   Theme-aware (dark + light); rows are width:100% because the modal is a
-   centered flex column and would otherwise shrink them to content.
+   BULK QUANTITY + TOTAL (Confirm Purchase card) — v4
+   ONE flex container: left sub-container = Qty + stepper, right
+   sub-container = Total price. No cart icon, no separate total bar.
+   The row's height is the Qty (stepper) height; Total sits inline right.
+   Theme-aware (dark + light). width:100% because the modal is a
+   centered flex column and would otherwise shrink the row to content.
 ========================= */
 
 .lm-qty{
@@ -777,27 +779,21 @@ body.light{
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 14px;
     margin: 14px 0 0;
     padding: 12px 14px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
 }
-.lm-qty-cart{
-    flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
+.lm-qty-left{
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 16px;
+    gap: 12px;
+    min-width: 0;
 }
 .lm-qty-label{
-    flex: 1;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text);
@@ -845,36 +841,27 @@ body.light{
 .lm-qty-ctrl input::-webkit-outer-spin-button,
 .lm-qty-ctrl input::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
 .lm-qty-ctrl input:focus{ background: var(--card); }
-.lm-qty-max{
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-}
 
-.lm-total{
-    width: 100%;
-    box-sizing: border-box;
+/* right sub-container: total price */
+.lm-qty-total{
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 12px 0 0;
-    padding: 13px 18px;
-    background: var(--grad);
-    border-radius: 12px;
-    color: #ffffff;
+    align-items: baseline;
+    gap: 8px;
+    flex: 0 0 auto;
 }
-.lm-total span{
-    font-size: 11.5px;
+.lm-qty-total-label{
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: .7px;
+    letter-spacing: .6px;
     text-transform: uppercase;
-    opacity: .85;
+    color: var(--muted);
 }
-.lm-total strong{
-    font-size: 19px;
+.lm-qty-total strong{
+    font-size: 17px;
     font-weight: 700;
+    color: var(--text);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* one credential line per unit on the success card */
@@ -888,23 +875,14 @@ body.light{
 /* ---------- mobile: bigger touch targets, no zoom on focus ---------- */
 @media (max-width: 575.98px){
     .lm-qty{ padding: 12px; gap: 10px; }
+    .lm-qty-left{ gap: 10px; }
     .lm-qty-ctrl button{ width: 42px; height: 42px; }
     .lm-qty-ctrl input{ width: 48px; height: 42px; font-size: 16px; }
+    .lm-qty-total strong{ font-size: 16px; }
 }
 
-/* very small phones: let the row breathe */
+/* very small phones: total drops to its own line, right-aligned */
 @media (max-width: 400px){
     .lm-qty{ flex-wrap: wrap; row-gap: 8px; }
-    .lm-qty-max{ width: 100%; text-align: right; }
-}
-/* =========================
-   PRODUCT IMAGE IN MODAL ICON — display fix
-   Wide logos (Facebook f, ProtonVPN...) were cropped to a sliver by
-   object-fit:cover inside the small circle. Contain + padding shows the
-   FULL logo, app-icon style, on both the confirm and success cards.
-========================= */
-.lm-icon-img{
-    object-fit: contain;
-    padding: 12px;
-    background: #ffffff;
+    .lm-qty-total{ width: 100%; justify-content: flex-end; }
 }
