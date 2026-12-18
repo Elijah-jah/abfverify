@@ -14,22 +14,16 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         server = "server2"
 
-        # --- ONE API call for all USA services.
-        # This also acts as the API key and connectivity check.
-        # A bad API key raises PermissionError before any DB writes. ---
+        # Fetch all USA services before making database changes.
         try:
             provider = get_provider(server=server)
             rates = provider.get_all_prices(USA_COUNTRY_ID)
 
         except PermissionError as e:
-            raise CommandError(
-                f"DaraSMS rejected the API key: {e}"
-            )
+            raise CommandError(f"DaraSMS rejected the API key: {e}")
 
         except Exception as e:
-            raise CommandError(
-                f"Could not fetch DaraSMS services: {e}"
-            )
+            raise CommandError(f"Could not fetch DaraSMS services: {e}")
 
         if not rates:
             raise CommandError(
@@ -40,21 +34,22 @@ class Command(BaseCommand):
             f"DaraSMS reachable. {len(rates)} services returned."
         )
 
-        # --- Ensure USA country exists ---
+        # Find the USA country using its unique fields.
         country, country_created = Country.objects.get_or_create(
-            name="USA",
+            iso_code="US",
             server=server,
             defaults={
-                "iso_code": "US",
+                "name": "USA",
                 "status": "active",
             },
         )
 
         self.stdout.write(
-            f"USA country: {'created' if country_created else 'already exists'}"
+            f"USA country: "
+            f"{'created' if country_created else 'already exists'}"
         )
 
-        # --- Create one Service row per provider code ---
+        # Create one Service row per provider code.
         created, existing = 0, 0
 
         for code in rates:
