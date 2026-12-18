@@ -166,13 +166,4 @@ def sync_boost_orders_job():
     return updated
 
 
-@register_job(scheduler, "interval", days=3, id="cleanup_support_chats", replace_existing=True)
-def cleanup_support_chats_job():
-    """Delete ALL support conversations (full wipe every 3 days)."""
-    from chat.models import SupportChat
-    deleted = SupportChat.objects.all().delete()
-    print(f"SUPPORT CHAT CLEANUP: wiped {deleted[0]} record(s)")
-    return deleted[0]
-
-
 register_events(scheduler)
