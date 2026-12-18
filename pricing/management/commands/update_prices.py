@@ -1,4 +1,3 @@
-import time
 
 from django.core.management.base import BaseCommand
 
@@ -9,7 +8,9 @@ from providers.factory import get_provider
 
 
 class Command(BaseCommand):
-    help = "Update all prices from providers and save to database"
+    help = "Update prices from DaraSMS and save them to the database"
+
+    USA_COUNTRY_ID = 187
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -21,51 +22,44 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.dry_run = options["dry_run"]
 
-        self._update_server1()
-        self._update_server2()
+        self._update_darasms()
 
-        self.stdout.write(self.style.SUCCESS("Price update complete!"))
+        self.stdout.write(
+            self.style.SUCCESS("DaraSMS price update complete!")
+        )
 
-    # ==================== server1 (InstantNums — no bulk endpoint) ====================
+    # ==================== DaraSMS ====================
 
-    def _update_server1(self):
-        server = "server1"
-
-        try:
-            provider = get_provider(server=server)
-        except ValueError:
-            self.stdout.write(self.style.WARNING("No provider configured for server1"))
-            return
-
-        try:
-            # Probe: InstantNums currently has no bulk price endpoint (400 without service param)
-            provider.get_all_prices("United States")
-        except Exception:
-            self.stdout.write(self.style.WARNING(
-                "InstantNums: no bulk endpoint. Refresh prices with "
-                "sync_instantnums --services \"WhatsApp,Telegram,...\" --sleep 5 --resume "
-                "(and recalc_prices after a profit change)"
-            ))
-            return
-
-    # ==================== server2 (DaisySMS bulk) ====================
-
-    def _update_server2(self):
+    def _update_darasms(self):
         server = "server2"
 
         try:
             provider = get_provider(server=server)
-        except ValueError:
-            self.stdout.write(self.style.WARNING("No provider configured for server2"))
+        except (ValueError, Exception) as e:
+            self.stdout.write(
+                self.style.ERROR(f"Could not initialize DaraSMS provider: {e}")
+            )
             return
 
         try:
-            rates = provider.get_all_prices(187)  # USA
+            rates = provider.get_all_prices(self.USA_COUNTRY_ID)
+
         except PermissionError as e:
-            self.stdout.write(self.style.ERROR(f"DaisySMS auth failed: {e}"))
+            self.stdout.write(
+                self.style.ERROR(f"DaraSMS authentication failed: {e}")
+            )
             return
+
         except Exception as e:
-            self.stdout.write(self.style.ERROR(f"DaisySMS price fetch failed: {e}"))
+            self.stdout.write(
+                self.style.ERROR(f"DaraSMS price fetch failed: {e}")
+            )
+            return
+
+        if not rates:
+            self.stdout.write(
+                self.style.WARNING("DaraSMS returned no prices.")
+            )
             return
 
         rates_by_code = {
@@ -75,12 +69,24 @@ class Command(BaseCommand):
         }
 
         active_services = {
-            s.code.strip().lower(): s
-            for s in Service.objects.filter(status="active", server=server)
-            if s.code
+            service.code.strip().lower(): service
+            for service in Service.objects.filter(
+                status="active",
+                server=server,
+            )
+            if service.code
         }
 
-        countries = Country.objects.filter(status="active", server=server)
+        countries = Country.objects.filter(
+            status="active",
+            server=server,
+        )
+
+        if not countries.exists():
+            self.stdout.write(
+                self.style.WARNING("No active DaraSMS countries found.")
+            )
+            return
 
         for country in countries:
             matched = 0
@@ -95,6 +101,7 @@ class Command(BaseCommand):
                             price_usd=str(rates_by_code[code_lower]),
                             server=server,
                         )
+
                     matched += 1
                 else:
                     unmatched.append(service.code)
@@ -104,7 +111,17 @@ class Command(BaseCommand):
             )
 
             if unmatched:
-                self.stdout.write(self.style.WARNING(
-                    f"  not in Daisy rates: {', '.join(unmatched[:10])}"
-                    + (" ..." if len(unmatched) > 10 else "")
-                ))
+                self.stdout.write(
+                    self.style.WARNING(
+                        f"  Not found in DaraSMS rates: "
+                        f"{', '.join(unmatched[:10])}"
+                        + (" ..." if len(unmatched) > 10 else "")
+                    )
+                )
+
+        if self.dry_run:
+            self.stdout.write(
+                self.style.WARNING(
+                    "Dry run: no database prices were changed."
+                )
+            )
