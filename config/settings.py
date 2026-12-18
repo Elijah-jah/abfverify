@@ -184,7 +184,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 AUTH_USER_MODEL = "accounts.User"
 
-DAISYSMS_API_KEY = config("DAISYSMS_API_KEY", default="")
+
 
 SMSBOWER_API_KEY = config("SMSBOWER_API_KEY", default="")
 
@@ -358,9 +358,8 @@ CACHES = {
 SILENCED_SYSTEM_CHECKS = ['django_ratelimit.E003', 'django_ratelimit.W001']
 
 RATELIMIT_VIEW = 'accounts.views.ratelimited_error'
-DAISYSMS_PROXY = os.environ.get("DAISYSMS_PROXY") or None
 
-
+DARASMS_API_KEY = config("DARASMS_API_KEY", default="")
 # ==========================================
 # CLOUDINARY — admin-uploaded product images
 # Free tier. Images upload from your admin and are served
