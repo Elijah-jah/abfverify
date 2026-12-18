@@ -1,16 +1,21 @@
-
+﻿
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Count, Sum
-from django.shortcuts import redirect, render
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from marketplace.models import LogProduct
 
-from .models import BoostFunding, LogBatch, SMSRecharge
+from .models import (
+    BoostFunding,
+    LogBatch,
+    LogRestockEvent,
+    SMSRecharge,
+)
 from .services import (
     get_analytics_context,
     get_dashboard_stats,
@@ -28,37 +33,26 @@ def _clean_amount(raw):
     return amount if amount > 0 else None
 
 
-def _get_untracked_restock():
-    """Products with uploaded LogItems not yet covered by a LogBatch.
-
-    Returns a list of dicts: {"product": ..., "quantity": ...}
-    """
-    untracked = []
-    products = LogProduct.objects.annotate(uploaded=Count("items"))
-    for p in products:
-        recorded = (
-            LogBatch.objects.filter(product=p)
-            .aggregate(s=Sum("quantity"))["s"] or 0
-        )
-        diff = p.uploaded - recorded
-        if diff > 0:
-            untracked.append({"product": p, "quantity": diff})
-    return untracked
-
-
 @staff_member_required
 @never_cache
 def dashboard(request):
     stats = get_dashboard_stats()
     products = LogProduct.objects.all().order_by("title")
-    untracked_list = _get_untracked_restock()
+
+    pending_events = (
+        LogRestockEvent.objects
+        .filter(status="pending")
+        .select_related("product")
+        .order_by("created_at", "id")
+    )
+
     return render(
         request,
         "finance/dashboard.html",
         {
             "stats": stats,
             "products": products,
-            "untracked": untracked_list[0] if untracked_list else None,
+            "pending_events": pending_events,
         },
     )
 
@@ -81,27 +75,43 @@ def inventory(request):
 
 @staff_member_required
 @require_POST
-def record_untracked_restock(request):
-    """Popup submission: record cost for unrecorded uploads."""
-    product_id = request.POST.get("product_id")
-    product = LogProduct.objects.filter(id=product_id).first()
-    if product is None:
-        return redirect("finance_dashboard")
-
+def record_restock_event(request):
+    """Confirm the cost of one individual upload/restoration event."""
+    event_id = request.POST.get("event_id")
     cost = _clean_amount(request.POST.get("cost"))
+
     if cost is None:
-        messages.error(request, "Enter the total amount you spent on this upload.")
+        messages.error(request, "Enter a valid cost greater than zero.")
         return redirect("finance_dashboard")
 
-    # Recompute quantity server-side   never trust the form
-    untracked = [u for u in _get_untracked_restock() if u["product"].id == product.id]
-    if not untracked:
-        messages.info(request, "This upload is already recorded.")
-        return redirect("finance_dashboard")
+    with transaction.atomic():
+        event = get_object_or_404(
+            LogRestockEvent.objects.select_for_update().select_related("product"),
+            pk=event_id,
+        )
 
-    quantity = untracked[0]["quantity"]
-    LogBatch.objects.create(product=product, quantity=quantity, cost=cost)
-    messages.success(request, f"Recorded restock - {product.title}: {quantity} units at ₦{cost:,.2f}")
+        if event.status == "confirmed":
+            messages.info(request, "This restock event has already been recorded.")
+            return redirect("finance_dashboard")
+
+        # Create the LogBatch used by the existing investment calculations.
+        event_label = event.get_event_type_display()
+        LogBatch.objects.create(
+            product=event.product,
+            quantity=event.quantity,
+            cost=cost,
+            note=f"Automatic record - {event_label} (Event #{event.pk})",
+        )
+
+        # Mark this individual event as confirmed.
+        event.cost = cost
+        event.save(update_fields=["cost", "status", "confirmed_at"])
+
+    messages.success(
+        request,
+        f"Restock recorded - {event.product.title}: "
+        f"{event.quantity} unit(s) at ₦{cost:,.2f}.",
+    )
     return redirect("finance_dashboard")
 
 
@@ -165,16 +175,27 @@ def add_log_batch(request):
     if cost_raw:
         cost = _clean_amount(cost_raw)
         if cost is None:
-            messages.error(request, "Cost must be a valid amount   or leave it empty to keep the batch PENDING.")
+            messages.error(
+                request,
+                "Cost must be a valid amount or leave it empty to keep the batch PENDING.",
+            )
             return redirect("finance_dashboard")
 
     batch = LogBatch.objects.create(
         product=product, quantity=quantity, cost=cost, note=note
     )
     if batch.status == "confirmed":
-        messages.success(request, f"Restock confirmed - {product.title}: {quantity} units at ₦{cost:,.2f}")
+        messages.success(
+            request,
+            f"Restock confirmed - {product.title}: "
+            f"{quantity} units at ₦{cost:,.2f}",
+        )
     else:
-        messages.warning(request, f"Restock added as PENDING - {product.title}: {quantity} units. Enter the cost later to confirm it.")
+        messages.warning(
+            request,
+            f"Restock added as PENDING - {product.title}: {quantity} units. "
+            "Enter the cost later to confirm it.",
+        )
     return redirect("finance_dashboard")
 
 
@@ -230,7 +251,6 @@ def gift_orders(request):
 @require_POST
 def gift_order_update(request, pk):
     """Save the tracking link or move an order Processing / Completed."""
-    from django.shortcuts import get_object_or_404
     from django.urls import reverse
 
     from gifts.models import GiftOrder
@@ -239,7 +259,6 @@ def gift_order_update(request, pk):
     action = request.POST.get("action", "")
 
     if action == "save_tracking":
-        # Accept anything: tracking number, full link, or plain text.
         link = (request.POST.get("tracking_link") or "").strip()
         if len(link) > 500:
             messages.error(request, "That tracking entry is too long (500 characters max).")
@@ -286,7 +305,7 @@ def gift_order_update(request, pk):
                 messages.error(
                     request,
                     f"Order {order.order_id} already has {existing} receipt(s) - "
-                    f"10 per order is the limit.",
+                    "10 per order is the limit.",
                 )
             else:
                 problems = []
@@ -305,7 +324,7 @@ def gift_order_update(request, pk):
                     messages.success(
                         request,
                         f"{len(files)} receipt(s) added to order {order.order_id} - "
-                        f"the customer can now see them.",
+                        "the customer can now see them.",
                     )
 
     elif action == "delete_receipt":
@@ -340,7 +359,6 @@ def gift_order_images_download(request, pk):
 
     import requests
     from django.http import HttpResponse
-    from django.shortcuts import get_object_or_404
     from django.urls import reverse
 
     from gifts.models import GiftOrder
@@ -351,14 +369,13 @@ def gift_order_images_download(request, pk):
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
         for img in order.images.all():
             data = None
-            # Local storage first (dev / disk setups).
             try:
                 img.image.open("rb")
                 data = img.image.read()
                 img.image.close()
             except Exception:
                 data = None
-            # Remote storage fallback (e.g. Cloudinary): fetch the public URL.
+
             if not data:
                 try:
                     resp = requests.get(img.image.url, timeout=30)
@@ -366,8 +383,10 @@ def gift_order_images_download(request, pk):
                         data = resp.content
                 except Exception:
                     data = None
+
             if not data:
                 continue
+
             ext = os.path.splitext(img.image.name or "")[1] or ".jpg"
             added += 1
             zf.writestr(f"{order.order_id}_photo_{added}{ext}", data)
@@ -393,7 +412,6 @@ def gift_order_photo_download(request, pk, index):
 
     import requests
     from django.http import Http404, HttpResponse
-    from django.shortcuts import get_object_or_404
 
     from gifts.models import GiftOrder
 
@@ -404,14 +422,13 @@ def gift_order_photo_download(request, pk, index):
     img = images[index]
 
     data = None
-    # Local storage first (dev / disk setups).
     try:
         img.image.open("rb")
         data = img.image.read()
         img.image.close()
     except Exception:
         data = None
-    # Remote storage fallback (e.g. Cloudinary): fetch the public URL.
+
     if not data:
         try:
             resp = requests.get(img.image.url, timeout=30)
@@ -419,6 +436,7 @@ def gift_order_photo_download(request, pk, index):
                 data = resp.content
         except Exception:
             data = None
+
     if not data:
         raise Http404("Photo could not be downloaded.")
 
