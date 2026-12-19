@@ -39,12 +39,46 @@ def dashboard(request):
     stats = get_dashboard_stats()
     products = LogProduct.objects.all().order_by("title")
 
-    pending_events = (
+    pending_events = list(
         LogRestockEvent.objects
         .filter(status="pending")
         .select_related("product")
         .order_by("created_at", "id")
     )
+
+    # Combine pending restock events belonging to the same product.
+    grouped = {}
+
+    for event in pending_events:
+        product_id = event.product_id
+
+        if product_id not in grouped:
+            grouped[product_id] = {
+                "product": event.product,
+                "quantity": 0,
+                "events": [],
+                "created_at": event.created_at,
+                "event_types": set(),
+            }
+
+        group = grouped[product_id]
+        group["quantity"] += event.quantity
+        group["events"].append(event)
+        group["event_types"].add(event.get_event_type_display())
+
+    pending_restock_groups = []
+
+    for group in grouped.values():
+        event_types = sorted(group["event_types"])
+
+        pending_restock_groups.append({
+            "product": group["product"],
+            "quantity": group["quantity"],
+            "events": group["events"],
+            "event_count": len(group["events"]),
+            "created_at": group["created_at"],
+            "event_label": " + ".join(event_types),
+        })
 
     return render(
         request,
@@ -52,7 +86,7 @@ def dashboard(request):
         {
             "stats": stats,
             "products": products,
-            "pending_events": pending_events,
+            "pending_restock_groups": pending_restock_groups,
         },
     )
 
@@ -76,42 +110,84 @@ def inventory(request):
 @staff_member_required
 @require_POST
 def record_restock_event(request):
-    """Confirm the cost of one individual upload/restoration event."""
-    event_id = request.POST.get("event_id")
+    """Record the combined cost of all pending restocks for one product."""
+
+    product_id = request.POST.get("product_id")
     cost = _clean_amount(request.POST.get("cost"))
+
+    if not product_id:
+        messages.error(request, "The restock product could not be identified.")
+        return redirect("finance_dashboard")
 
     if cost is None:
         messages.error(request, "Enter a valid cost greater than zero.")
         return redirect("finance_dashboard")
 
     with transaction.atomic():
-        event = get_object_or_404(
-            LogRestockEvent.objects.select_for_update().select_related("product"),
-            pk=event_id,
+
+        # Lock all pending events for this product.
+        events = list(
+            LogRestockEvent.objects
+            .select_for_update()
+            .select_related("product")
+            .filter(
+                product_id=product_id,
+                status="pending",
+            )
+            .order_by("created_at", "id")
         )
 
-        if event.status == "confirmed":
-            messages.info(request, "This restock event has already been recorded.")
+        if not events:
+            messages.info(
+                request,
+                "There are no pending restocks for this product."
+            )
             return redirect("finance_dashboard")
 
-        # Create the LogBatch used by the existing investment calculations.
-        event_label = event.get_event_type_display()
+        product = events[0].product
+        total_quantity = sum(event.quantity for event in events)
+
+        # Create ONE confirmed LogBatch for the combined restock.
         LogBatch.objects.create(
-            product=event.product,
-            quantity=event.quantity,
+            product=product,
+            quantity=total_quantity,
             cost=cost,
-            note=f"Automatic record - {event_label} (Event #{event.pk})",
+            note=(
+                f"Combined restock record - "
+                f"{len(events)} event(s)"
+            ),
         )
 
-        # Mark this individual event as confirmed.
-        event.cost = cost
-        event.save(update_fields=["cost", "status", "confirmed_at"])
+        # Distribute the total cost proportionally across the original
+        # events so their individual recorded costs add up to the total.
+        remaining_cost = cost
+
+        for index, event in enumerate(events):
+
+            if index == len(events) - 1:
+                event_cost = remaining_cost
+            else:
+                event_cost = (
+                    cost * Decimal(event.quantity) / Decimal(total_quantity)
+                ).quantize(Decimal("0.01"))
+
+                remaining_cost -= event_cost
+
+            event.cost = event_cost
+            event.save(
+                update_fields=[
+                    "cost",
+                    "status",
+                    "confirmed_at",
+                ]
+            )
 
     messages.success(
         request,
-        f"Restock recorded - {event.product.title}: "
-        f"{event.quantity} unit(s) at ₦{cost:,.2f}.",
+        f"Restock recorded successfully - {product.title}: "
+        f"x{total_quantity} units at ₦{cost:,.2f}.",
     )
+
     return redirect("finance_dashboard")
 
 

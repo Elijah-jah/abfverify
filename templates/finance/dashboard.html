@@ -36,79 +36,110 @@
 <main>
 
     
-<!-- Individual restock events awaiting cost confirmation -->
-{% if pending_events %}
+<!-- Grouped restock events awaiting cost confirmation -->
+{% if pending_restock_groups %}
 <div class="modal-overlay" id="restockModal">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="restock-title">
+
+    <div class="modal-card"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="restock-title">
 
         <span class="modal-kicker">New Stock Detected</span>
 
         <h3 id="restock-title">Record your log restock costs</h3>
 
         <p class="modal-text">
-            We detected <strong>{{ pending_events|length }}</strong>
-            unrecorded restock event(s). Enter the cost for each event.
+            You have
+            <strong>{{ pending_restock_groups|length }}</strong>
+            product group(s) awaiting cost confirmation.
+            Record each group to continue.
         </p>
 
+        {% with group=pending_restock_groups.0 %}
+
         <div class="restock-events-list">
-            {% for event in pending_events %}
+
             <div class="restock-event-item">
 
                 <div class="restock-event-info">
-                    <strong>{{ event.product.title }}</strong>
+
+                    <strong>
+                        {{ group.product.title }}
+                    </strong>
 
                     <span>
-                        {% if event.event_type == "upload" %}
-                            New Upload
-                        {% elif event.event_type == "restored" %}
-                            Restored to Available
-                        {% endif %}
+                        {{ group.event_label }}
                     </span>
 
-                    <span>{{ event.quantity }} unit(s)</span>
+                    <span>
+                        Total stock:
+                        <strong>x{{ group.quantity }}</strong>
+                    </span>
 
                     <small>
-                        {{ event.created_at|date:"M d, Y - h:i A" }}
-                        · Event #{{ event.id }}
+                        {{ group.event_count }} restock event(s)
+                        · First detected:
+                        {{ group.created_at|date:"M d, Y - h:i A" }}
                     </small>
+
+                    {% if pending_restock_groups|length > 1 %}
+                    <small>
+                        {{ pending_restock_groups|length|add:"-1" }}
+                        other product group(s) waiting.
+                    </small>
+                    {% endif %}
+
                 </div>
 
-                <form method="post" action="{% url 'record_restock_event' %}">
+                <form method="post"
+                      action="{% url 'record_restock_event' %}">
+
                     {% csrf_token %}
 
-                    <input type="hidden" name="event_id" value="{{ event.id }}">
+                    <input
+                        type="hidden"
+                        name="product_id"
+                        value="{{ group.product.id }}"
+                    >
 
-                    <label for="restock-cost-{{ event.id }}">
-                        Cost (&#8358;)
+                    <label for="restock-cost">
+                        Total Cost (&#8358;)
                     </label>
 
                     <input
-                        id="restock-cost-{{ event.id }}"
+                        id="restock-cost"
                         type="number"
                         name="cost"
                         min="0.01"
                         step="0.01"
-                        placeholder="Enter cost"
+                        placeholder="Enter total cost for x{{ group.quantity }}"
                         required
                     >
 
                     <button type="submit" class="btn-primary">
                         Record This Restock
                     </button>
+
                 </form>
 
             </div>
-            {% endfor %}
+
         </div>
 
+        {% endwith %}
+
         <button
-    type="button"
-    class="modal-later"
-    onclick="document.getElementById('restockModal').style.display='none'">
-    I'll do it later
-</button>
+            type="button"
+            class="modal-later"
+            onclick="document.getElementById('restockModal').style.display='none'">
+
+            I'll do it later
+
+        </button>
 
     </div>
+
 </div>
 {% endif %}
 
