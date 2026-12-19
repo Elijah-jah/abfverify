@@ -339,10 +339,20 @@ def sms_view(request):
                     extra["max_price"] = meta["cost_usd"]        # never pay more than we charged
                 if meta.get("provider_id"):
                     extra["provider_ids"] = meta["provider_id"]  # buy from the dominant partner
+
+            logger.info(
+                "SMSBower routing: country=%s, service=%s, provider_ids=%s, max_price=%s",
+                country_identifier,
+                service_identifier,
+                extra.get("provider_ids"),
+                extra.get("max_price"),
+)
+
             result = provider.purchase(
                 service=service_identifier,
                 country=country_identifier,
                 **extra,
+
             )
 
         except Exception as e:
