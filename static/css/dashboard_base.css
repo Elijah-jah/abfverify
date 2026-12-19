@@ -1194,3 +1194,24 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
     z-index: 3;
     pointer-events: none;
 }
+
+
+#redeemMessage {
+    margin: 12px 0;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: rgba(239, 68, 68, 0.10);
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+#redeemMessage[style*="rgb(22, 163, 74)"] {
+    background: rgba(22, 163, 74, 0.10);
+}
+
+#redeemSubmitBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
