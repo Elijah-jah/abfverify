@@ -1215,3 +1215,28 @@ body.egg-profile.light .egg-btn, body.egg-profile.light .egg-btns { background: 
     opacity: 0.65;
     cursor: not-allowed;
 }
+
+#redeemMessage {
+    display: none;
+    margin: 12px 0;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+#redeemMessage.error {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.10);
+}
+
+#redeemMessage.success {
+    color: #16a34a;
+    background: rgba(22, 163, 74, 0.10);
+}
+
+#redeemSubmitBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
