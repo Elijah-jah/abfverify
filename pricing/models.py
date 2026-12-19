@@ -1,4 +1,6 @@
+
 from django.db import models
+from django.core.exceptions import ValidationError
 from countries.models import Country
 from services.models import Service
 from decimal import Decimal
@@ -52,11 +54,62 @@ class Pricing(models.Model):
         help_text="Provider partner info: provider_id to pin purchases to, cost_usd for maxPrice cap",
     )
 
+    # Alternative purchase routing
+    use_alternative_source = models.BooleanField(
+        default=False,
+        help_text="When enabled, purchase numbers using another Server 1 country/service configuration."
+    )
+
+    source_country = models.ForeignKey(
+        Country,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="alternative_source_pricings",
+        help_text="Country whose provider configuration will be used."
+    )
+
+    source_service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="alternative_source_pricings",
+        help_text="Service whose provider configuration will be used."
+    )
+
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         unique_together = ("country", "service")
         ordering = ["country", "service"]
+
+    def clean(self):
+        super().clean()
+
+        if self.use_alternative_source:
+            if not self.country_id or self.country.server != "server1":
+                raise ValidationError({
+                    "use_alternative_source":
+                    "Alternative routing is only available for Server 1 pricing."
+                })
+
+            if not self.source_country or not self.source_service:
+                raise ValidationError(
+                    "Select both a source country and source service."
+                )
+
+            if self.source_country.server != "server1":
+                raise ValidationError({
+                    "source_country":
+                    "The source country must belong to Server 1."
+                })
+
+            if self.source_service.server != "server1":
+                raise ValidationError({
+                    "source_service":
+                    "The source service must belong to Server 1."
+                })
 
     def __str__(self):
         return f"{self.country.name} - {self.service.name}"

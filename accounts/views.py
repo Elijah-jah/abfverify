@@ -324,44 +324,102 @@ def sms_view(request):
         # Get provider based on server
         provider = get_provider(server=server)
 
+        
         # Provider identifiers
         service_identifier = service.code
+
+            # Preserve DaisySMS's USA country ID
         if server == "server2":
-            country_identifier = 187            # DaisySMS USA
+                country_identifier = 187
         else:
-            country_identifier = country.name   # SMSBower resolves the name to its numeric id
+                country_identifier = country.name
 
         try:
             extra = {}
-            if server == "server1":
-                meta = pricing.provider_meta or {}
-                if meta.get("cost_usd"):
-                    extra["max_price"] = meta["cost_usd"]        # never pay more than we charged
-                if meta.get("provider_id"):
-                    extra["provider_ids"] = meta["provider_id"]  # buy from the dominant partner
 
-            logger.info(
-                "SMSBower routing: country=%s, service=%s, provider_ids=%s, max_price=%s",
-                country_identifier,
-                service_identifier,
-                extra.get("provider_ids"),
-                extra.get("max_price"),
-)
+            if server == "server1":
+
+                # Default: use the selected country's own configuration
+                purchase_country = country
+                purchase_service = service
+                purchase_pricing = pricing
+
+                # Check whether alternative routing is enabled
+                if pricing.use_alternative_source:
+
+                    source_country = pricing.source_country
+                    source_service = pricing.source_service
+
+                    if not source_country or not source_service:
+                        raise Exception(
+                            "Alternative routing is enabled but its "
+                            "source country or service is missing."
+                        )
+
+                    # Find the source pricing record.
+                    # Deliberately do not require active status or availability.
+                    source_pricing = Pricing.objects.filter(
+                        country=source_country,
+                        service=source_service,
+                    ).first()
+
+                    if not source_pricing:
+                        raise Exception(
+                            "Alternative source pricing configuration "
+                            "does not exist."
+                        )
+
+                    # Use the source configuration for the provider request
+                    purchase_country = source_country
+                    purchase_service = source_service
+                    purchase_pricing = source_pricing
+
+                # Resolve the actual country and service to purchase
+                country_identifier = purchase_country.name
+                service_identifier = purchase_service.code
+
+                # Read provider metadata from the selected purchase source
+                meta = purchase_pricing.provider_meta or {}
+
+                if meta.get("cost_usd") is not None:
+                    extra["max_price"] = meta["cost_usd"]
+
+                if meta.get("provider_id"):
+                    extra["provider_ids"] = str(
+                        meta["provider_id"]
+                    ).strip()
+
+                # An alternative source must have its own provider ID.
+                if pricing.use_alternative_source and not extra.get(
+                    "provider_ids"
+                ):
+                    raise Exception(
+                        "The alternative source has no provider_id "
+                        "configured in its pricing metadata."
+                    )
 
             result = provider.purchase(
                 service=service_identifier,
                 country=country_identifier,
                 **extra,
-
             )
 
         except Exception as e:
             logger.exception(
                 "Provider purchase failed for user %s, country %s, service %s, server %s: %s",
-                request.user.id, country.name, service.name, server, str(e),
+                request.user.id,
+                country.name,
+                service.name,
+                server,
+                str(e),
             )
-            messages.error(request, "Unable to complete your request. Please try again later.")
+
+            messages.error(
+                request,
+                "Unable to complete your request. Please try again later."
+            )
             return ajax_error_response("sms")
+
 
         # Create order — NO wallet deduction yet
         order = Order.objects.create(
