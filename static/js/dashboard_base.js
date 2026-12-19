@@ -359,3 +359,5 @@ function pollUserBadge() {
 
 pollUserBadge();
 setInterval(pollUserBadge, 15000);   // <- checks every 15 seconds
+
+})();
