@@ -233,6 +233,91 @@
         });
     }
 
+
+
+    /* =============================
+       REDEEM CODE AJAX SUBMISSION
+    ============================= */
+
+    const redeemForm = document.getElementById("redeemForm");
+    const redeemInput = document.getElementById("redeemCodeInput");
+    const redeemMessage = document.getElementById("redeemMessage");
+    const redeemSubmitBtn = document.getElementById("redeemSubmitBtn");
+
+    if (redeemForm) {
+        redeemForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const code = redeemInput.value.trim();
+
+            redeemMessage.style.display = "none";
+            redeemMessage.textContent = "";
+
+            if (!code) {
+                redeemMessage.textContent = "Please enter a code.";
+                redeemMessage.style.display = "block";
+                return;
+            }
+
+            redeemSubmitBtn.disabled = true;
+            redeemSubmitBtn.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> Redeeming...';
+
+            try {
+                const response = await fetch(redeemForm.action, {
+                    method: "POST",
+                    body: new FormData(redeemForm),
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    redeemMessage.textContent =
+                        data.error || "Unable to redeem this code.";
+                    redeemMessage.style.display = "block";
+                    return;
+                }
+
+                redeemMessage.textContent =
+                    "Success! ₦" + data.amount +
+                    " has been credited to your wallet.";
+
+                redeemMessage.style.display = "block";
+                redeemMessage.style.color = "#16a34a";
+
+                redeemInput.value = "";
+
+                // Update wallet balance without refreshing the page.
+                if (data.new_balance !== null) {
+                    const wallet = document.querySelector(".topbar .wallet");
+
+                    if (wallet) {
+                        wallet.textContent =
+                            "₦" + Number(data.new_balance).toLocaleString(
+                                "en-NG",
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }
+                            );
+                    }
+                }
+
+            } catch (error) {
+                redeemMessage.textContent =
+                    "Something went wrong. Please try again.";
+                redeemMessage.style.display = "block";
+            } finally {
+                redeemSubmitBtn.disabled = false;
+                redeemSubmitBtn.innerHTML =
+                    '<i class="fa-solid fa-gift"></i> Redeem Code';
+            }
+        });
+    }
+
 })();
 
 

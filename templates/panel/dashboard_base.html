@@ -356,25 +356,30 @@ document.addEventListener("DOMContentLoaded", function () {
             credited straight to your wallet.
         </p>
 
-        <form id="redeemForm" action="{% url 'redeem_code' %}" method="POST">
-            {% csrf_token %}
+        
+<form id="redeemForm" action="{% url 'redeem_code' %}" method="POST">
+    {% csrf_token %}
 
-            <div class="redeem-input-wrap">
-                <i class="fa-solid fa-ticket"></i>
-                <input
-                    type="text"
-                    id="redeemCodeInput"
-                    class="redeem-input"
-                    placeholder="Enter your code"
-                    autocomplete="off"
-                    maxlength="32">
-            </div>
+    <div class="redeem-input-wrap">
+        <i class="fa-solid fa-ticket"></i>
+        <input
+            type="text"
+            id="redeemCodeInput"
+            name="code"
+            class="redeem-input"
+            placeholder="Enter your code"
+            autocomplete="off"
+            maxlength="32"
+            required>
+    </div>
 
-            <button type="submit" class="redeem-submit" id="redeemSubmitBtn">
-                <i class="fa-solid fa-gift"></i> Redeem Code
-            </button>
+    <p id="redeemMessage" role="alert" style="display:none;"></p>
 
-        </form>
+    <button type="submit" class="redeem-submit" id="redeemSubmitBtn">
+        <i class="fa-solid fa-gift"></i> Redeem Code
+    </button>
+</form>
+
 
         <p class="redeem-note">
             <i class="fa-solid fa-circle-info"></i>
