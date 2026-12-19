@@ -235,90 +235,116 @@
 
 
 
-    /* =============================
-       REDEEM CODE AJAX SUBMISSION
-    ============================= */
 
-    const redeemForm = document.getElementById("redeemForm");
-    const redeemInput = document.getElementById("redeemCodeInput");
-    const redeemMessage = document.getElementById("redeemMessage");
-    const redeemSubmitBtn = document.getElementById("redeemSubmitBtn");
+/* =============================
+   REDEEM CODE AJAX SUBMISSION
+============================= */
 
-    if (redeemForm) {
-        redeemForm.addEventListener("submit", async function (e) {
-            e.preventDefault();
+document.addEventListener("submit", async function (e) {
+    const form = e.target;
 
-            const code = redeemInput.value.trim();
-
-            redeemMessage.style.display = "none";
-            redeemMessage.textContent = "";
-
-            if (!code) {
-                redeemMessage.textContent = "Please enter a code.";
-                redeemMessage.style.display = "block";
-                return;
-            }
-
-            redeemSubmitBtn.disabled = true;
-            redeemSubmitBtn.innerHTML =
-                '<i class="fa-solid fa-spinner fa-spin"></i> Redeeming...';
-
-            try {
-                const response = await fetch(redeemForm.action, {
-                    method: "POST",
-                    body: new FormData(redeemForm),
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest"
-                    }
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    redeemMessage.textContent =
-                        data.error || "Unable to redeem this code.";
-                    redeemMessage.style.display = "block";
-                    return;
-                }
-
-                redeemMessage.textContent =
-                    "Success! ₦" + data.amount +
-                    " has been credited to your wallet.";
-
-                redeemMessage.style.display = "block";
-                redeemMessage.style.color = "#16a34a";
-
-                redeemInput.value = "";
-
-                // Update wallet balance without refreshing the page.
-                if (data.new_balance !== null) {
-                    const wallet = document.querySelector(".topbar .wallet");
-
-                    if (wallet) {
-                        wallet.textContent =
-                            "₦" + Number(data.new_balance).toLocaleString(
-                                "en-NG",
-                                {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                }
-                            );
-                    }
-                }
-
-            } catch (error) {
-                redeemMessage.textContent =
-                    "Something went wrong. Please try again.";
-                redeemMessage.style.display = "block";
-            } finally {
-                redeemSubmitBtn.disabled = false;
-                redeemSubmitBtn.innerHTML =
-                    '<i class="fa-solid fa-gift"></i> Redeem Code';
-            }
-        });
+    if (!form || form.id !== "redeemForm") {
+        return;
     }
 
-})();
+    // Stop normal browser form submission.
+    e.preventDefault();
+    e.stopPropagation();
+
+    const input = document.getElementById("redeemCodeInput");
+    const message = document.getElementById("redeemMessage");
+    const submitBtn = document.getElementById("redeemSubmitBtn");
+
+    if (!input || !message || !submitBtn) {
+        console.error("Redeem form elements are missing.");
+        return;
+    }
+
+    const code = input.value.trim();
+
+    message.style.display = "none";
+    message.textContent = "";
+    message.className = "";
+
+    if (!code) {
+        message.textContent = "Please enter a code.";
+        message.className = "error";
+        message.style.display = "block";
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Redeeming...';
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            credentials: "same-origin",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            message.textContent =
+                data.error || "Unable to redeem this code.";
+
+            message.className = "error";
+            message.style.display = "block";
+            return;
+        }
+
+        message.textContent =
+            "Success! ₦" + Number(data.amount).toLocaleString(
+                "en-NG",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            ) + " has been credited to your wallet.";
+
+        message.className = "success";
+        message.style.display = "block";
+
+        input.value = "";
+
+        if (data.new_balance !== null) {
+            const wallet = document.querySelector(".topbar-user .wallet");
+
+            if (wallet) {
+                wallet.textContent =
+                    "₦" + Number(data.new_balance).toLocaleString(
+                        "en-NG",
+                        {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }
+                    );
+            }
+        }
+
+    } catch (error) {
+        console.error("Redeem request failed:", error);
+
+        message.textContent =
+            "Unable to process your request. Please try again.";
+
+        message.className = "error";
+        message.style.display = "block";
+
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML =
+            '<i class="fa-solid fa-gift"></i> Redeem Code';
+    }
+
+}, true);
+
 
 
 function pollUserBadge() {
