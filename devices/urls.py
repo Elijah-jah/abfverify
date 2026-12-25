@@ -1,10 +1,9 @@
-from django.urls import path, include
+from django.urls import path
 from . import views
 
 app_name = "devices"
 
 urlpatterns = [
-    path("devices/", include("devices.urls")),
     path(
         "<int:device_id>/remove/",
         views.remove_device,
