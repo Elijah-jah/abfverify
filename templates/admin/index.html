@@ -499,10 +499,6 @@
                 {% endif %}
             </a>
 
-            <a href="{% url 'home' %}" class="abf-action">
-                <i class="fa-solid fa-globe"></i>
-                <span class="action-text">View Site</span>
-            </a>
 
             <form method="post" action="{% url 'admin:logout' %}" style="margin:0;">
                 {% csrf_token %}
