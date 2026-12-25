@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "gifts",
     "siteconfig",
     "chat",
+    "devices",
 ]
 
 # APScheduler settings
@@ -75,6 +76,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'devices.middleware.DeviceTrackingMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # 'django_ratelimit.middleware.RatelimitMiddleware',

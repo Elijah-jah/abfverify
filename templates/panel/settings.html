@@ -102,6 +102,91 @@
 
     </div>
 
+    <!-- Device Management -->
+<div class="st-card st-card-full">
+
+    <div class="st-card-header">
+        <div class="st-card-icon">
+            <i class="fas fa-laptop"></i>
+        </div>
+        <h3>Device Management</h3>
+    </div>
+
+    <p class="st-subtitle">
+        Review devices currently signed into your ABFverify account.
+    </p>
+
+    {% for device in managed_devices %}
+
+    <div class="st-row">
+
+        <div class="st-row-text">
+
+            <h4>
+                <i class="fas fa-desktop"></i>
+                {{ device.device_name }}
+            </h4>
+
+            <p>
+                {{ device.browser }} · {{ device.operating_system }}
+            </p>
+
+            <p>
+                Last active: {{ device.last_active|date:"M d, Y - h:i A" }}
+            </p>
+
+            {% if device.ip_address %}
+            <p>IP address: {{ device.ip_address }}</p>
+            {% endif %}
+
+        </div>
+
+        {% if device.session_key == current_session_key %}
+
+        <span class="st-pill st-pill-success">
+            <i class="fas fa-check-circle"></i> This Device
+        </span>
+
+        {% else %}
+
+        <form method="POST"
+              action="{% url 'devices:remove_device' device.id %}">
+            {% csrf_token %}
+
+            <button type="submit" class="st-btn st-btn-danger">
+                <i class="fas fa-sign-out-alt"></i>
+                Remove
+            </button>
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <p class="st-subtitle">
+        No active device sessions have been recorded yet.
+        Visit this page again after signing in.
+    </p>
+
+    {% endfor %}
+
+    {% if managed_devices|length > 1 %}
+
+    <form method="POST" action="{% url 'devices:logout_other_devices' %}">
+        {% csrf_token %}
+
+        <button type="submit" class="st-btn st-btn-danger st-btn-full">
+            <i class="fas fa-sign-out-alt"></i>
+            Log Out All Other Devices
+        </button>
+    </form>
+
+    {% endif %}
+
+</div>
+
     <!-- Preferences -->
     <div class="st-card st-card-full">
 

@@ -32,7 +32,7 @@ from providers.factory import get_provider
 from orders.models import Order
 from marketplace.models import LogPurchase
 from referrals.models import ReferralProfile, ReferralReward, REFERRAL_TIERS
-
+from devices.views import get_active_devices
 from .models import DeviceRegistration, User, UserSettings
 
 logger = logging.getLogger(__name__)
@@ -1065,12 +1065,15 @@ def settings_view(request):
     # ==========================
     # REFERRAL PROGRAM DATA
     # ==========================
-    referral_profile, _ = ReferralProfile.objects.get_or_create(user=request.user)
+    referral_profile, _ = ReferralProfile.objects.get_or_create(
+        user=request.user
+    )
 
     protocol = "https" if (
         request.is_secure()
         or request.META.get("HTTP_X_FORWARDED_PROTO") == "https"
     ) else "http"
+
     referral_link = (
         f"{protocol}://{request.get_host()}"
         f"/accounts/register/?ref={referral_profile.code}"
@@ -1081,7 +1084,8 @@ def settings_view(request):
     ).count()
 
     qualified_count = ReferralProfile.objects.filter(
-        referred_by=request.user, qualified=True
+        referred_by=request.user,
+        qualified=True
     ).count()
 
     earned_tiers = set(
@@ -1126,6 +1130,16 @@ def settings_view(request):
     if next_tier is None:
         progress_percent = 100
 
+    # ==========================
+    # DEVICE MANAGEMENT DATA
+    # ==========================
+    managed_devices = get_active_devices(request.user)
+
+    current_session_key = request.session.session_key
+
+    # ==========================
+    # RENDER SETTINGS PAGE
+    # ==========================
     return render(
         request,
         "panel/settings.html",
@@ -1141,8 +1155,14 @@ def settings_view(request):
             "next_tier_amount": next_tier_amount,
             "stage_progress": stage_progress,
             "progress_percent": progress_percent,
+
+            # Device management
+            "managed_devices": managed_devices,
+            "current_session_key": current_session_key,
         }
     )
+
+
 # ==========================
 # PASSWORD RESET (Brevo HTTP API)
 # ==========================
