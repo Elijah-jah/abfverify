@@ -11,14 +11,12 @@
 <title>ABFverify Admin</title>
 
 <link rel="icon" href="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'images/mylogo1.png' %}{% endif %}">
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <style>
 :root {
     --bg: #f4f7fc;
     --surface: #ffffff;
-    --surface-soft: #f8faff;
     --border: #e5eaf2;
     --text: #17243b;
     --muted: #718096;
@@ -55,7 +53,7 @@ a {
     text-decoration: none;
 }
 
-/* TOP NAVIGATION */
+/* TOP BAR */
 
 .adm-topbar {
     position: sticky;
@@ -173,10 +171,10 @@ a {
     }
 }
 
-/* MAIN CONTENT */
+/* MAIN */
 
 .adm-wrap {
-    max-width: 1250px;
+    max-width: 1350px;
     margin: auto;
     padding: 30px clamp(15px, 4vw, 35px) 65px;
 }
@@ -201,41 +199,50 @@ a {
 
 .adm-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 15px;
     margin-bottom: 35px;
 }
 
 .adm-stat {
+    min-width: 0;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 19px;
     box-shadow: var(--shadow);
+    transition: .2s ease;
+}
+
+.adm-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 25px rgba(29, 78, 216, .08);
 }
 
 .adm-stat .k {
     display: block;
-    font-size: .74rem;
+    font-size: .72rem;
     color: var(--muted);
     font-weight: 750;
     text-transform: uppercase;
-    letter-spacing: .55px;
+    letter-spacing: .45px;
 }
 
 .adm-stat .v {
     display: block;
     font-size: 1.65rem;
     font-weight: 850;
-    margin-top: 8px;
+    margin-top: 9px;
     letter-spacing: -.6px;
+    overflow-wrap: anywhere;
 }
 
 .adm-stat .s {
     display: block;
     color: var(--muted);
-    font-size: .76rem;
-    margin-top: 5px;
+    font-size: .74rem;
+    margin-top: 6px;
+    line-height: 1.4;
 }
 
 .badge-inline {
@@ -250,7 +257,7 @@ a {
     font-weight: 750;
 }
 
-/* DASHBOARD SECTIONS */
+/* SECTIONS */
 
 .adm-section {
     margin-bottom: 34px;
@@ -383,6 +390,7 @@ a {
     margin-left: auto;
     color: #a0aec0;
     font-size: .76rem;
+    flex: none;
 }
 
 /* FOOTER */
@@ -439,6 +447,12 @@ a {
 
 /* RESPONSIVE */
 
+@media (max-width: 1100px) {
+    .adm-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 900px) {
     .adm-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -489,12 +503,17 @@ a {
     }
 
     .adm-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         margin-bottom: 29px;
     }
 
     .adm-stat {
         padding: 14px;
+    }
+
+    .adm-stat .k {
+        font-size: .65rem;
     }
 
     .adm-stat .v {
@@ -558,9 +577,7 @@ a {
             <i class="fa-solid fa-bell"></i>
 
             {% if pending_gift_orders_count %}
-            <span class="adm-bell-count">
-                {{ pending_gift_orders_count }}
-            </span>
+            <span class="adm-bell-count">{{ pending_gift_orders_count }}</span>
             {% endif %}
         </a>
         {% endif %}
@@ -587,16 +604,12 @@ a {
     </div>
 </header>
 
-
 <main class="adm-wrap">
-
-    <!-- WELCOME -->
 
     <div class="adm-hello">
         <h1>Welcome, ABFverify Admin 👋</h1>
         <p>Manage your platform, monitor activity and keep everything running smoothly.</p>
     </div>
-
 
     <!-- OVERVIEW STATISTICS -->
 
@@ -604,9 +617,21 @@ a {
     <div class="adm-stats">
 
         <div class="adm-stat">
-            <span class="k">Users</span>
+            <span class="k">Registered Users</span>
             <span class="v">{{ admin_home_stats.users_total|intcomma }}</span>
-            <span class="s">Registered accounts</span>
+            <span class="s">Total registered accounts</span>
+        </div>
+
+        <div class="adm-stat">
+            <span class="k">Total Transactions</span>
+            <span class="v">{{ admin_home_stats.transactions_total|intcomma }}</span>
+            <span class="s">All wallet transaction records</span>
+        </div>
+
+        <div class="adm-stat">
+            <span class="k">Total Sales</span>
+            <span class="v">{{ admin_home_stats.sales_total|default:0|intcomma }}</span>
+            <span class="s">Completed sales and purchases</span>
         </div>
 
         <div class="adm-stat">
@@ -635,15 +660,8 @@ a {
             <span class="s">All boost orders</span>
         </div>
 
-        <div class="adm-stat">
-            <span class="k">Transactions</span>
-            <span class="v">{{ admin_home_stats.transactions_total|intcomma }}</span>
-            <span class="s">Wallet records</span>
-        </div>
-
     </div>
     {% endif %}
-
 
     <!-- GIFT ORDERS -->
 
@@ -652,7 +670,6 @@ a {
     {% url 'admin:gifts_giftcategory_changelist' as u_gcats %}
 
     <section class="adm-section">
-
         <div class="adm-section-head">
             <h2><i class="fa-solid fa-gift"></i> Gift Orders</h2>
             <span>Gift management</span>
@@ -662,9 +679,7 @@ a {
 
             {% if u_f_giftorders %}
             <a href="{{ u_f_giftorders }}" class="adm-card">
-                <span class="adm-ico red">
-                    <i class="fa-solid fa-box-open"></i>
-                </span>
+                <span class="adm-ico red"><i class="fa-solid fa-box-open"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Process Gift Orders</span>
                     <span class="d">Track, process and complete customer orders</span>
@@ -679,9 +694,7 @@ a {
 
             {% if u_gorders %}
             <a href="{{ u_gorders }}" class="adm-card">
-                <span class="adm-ico amber">
-                    <i class="fa-solid fa-list-check"></i>
-                </span>
+                <span class="adm-ico amber"><i class="fa-solid fa-list-check"></i></span>
                 <span class="adm-card-content">
                     <span class="t">All Gift Orders</span>
                     <span class="d">View and manage all gift order records</span>
@@ -692,9 +705,7 @@ a {
 
             {% if u_gcats %}
             <a href="{{ u_gcats }}" class="adm-card">
-                <span class="adm-ico teal">
-                    <i class="fa-solid fa-layer-group"></i>
-                </span>
+                <span class="adm-ico teal"><i class="fa-solid fa-layer-group"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Gift Categories</span>
                     <span class="d">Manage flowers, frames, cakes and more</span>
@@ -706,7 +717,6 @@ a {
         </div>
     </section>
 
-
     <!-- MONEY AND FINANCE -->
 
     {% url 'finance_dashboard' as u_f_dash %}
@@ -716,7 +726,6 @@ a {
     {% url 'admin:wallet_wallet_changelist' as u_wallets %}
 
     <section class="adm-section">
-
         <div class="adm-section-head">
             <h2><i class="fa-solid fa-chart-line"></i> Money &amp; Finance</h2>
             <span>Financial management</span>
@@ -726,9 +735,7 @@ a {
 
             {% if u_f_dash %}
             <a href="{{ u_f_dash }}" class="adm-card">
-                <span class="adm-ico">
-                    <i class="fa-solid fa-chart-pie"></i>
-                </span>
+                <span class="adm-ico"><i class="fa-solid fa-chart-pie"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Finance Dashboard</span>
                     <span class="d">Revenue, profit and payment channels</span>
@@ -739,9 +746,7 @@ a {
 
             {% if u_f_analytics %}
             <a href="{{ u_f_analytics }}" class="adm-card">
-                <span class="adm-ico teal">
-                    <i class="fa-solid fa-chart-column"></i>
-                </span>
+                <span class="adm-ico teal"><i class="fa-solid fa-chart-column"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Analytics</span>
                     <span class="d">Sales charts and performance reports</span>
@@ -752,9 +757,7 @@ a {
 
             {% if u_f_inventory %}
             <a href="{{ u_f_inventory }}" class="adm-card">
-                <span class="adm-ico amber">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                </span>
+                <span class="adm-ico amber"><i class="fa-solid fa-boxes-stacked"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Inventory</span>
                     <span class="d">Stock, batches and restocking</span>
@@ -765,9 +768,7 @@ a {
 
             {% if u_txns %}
             <a href="{{ u_txns }}" class="adm-card">
-                <span class="adm-ico green">
-                    <i class="fa-solid fa-money-bill-transfer"></i>
-                </span>
+                <span class="adm-ico green"><i class="fa-solid fa-money-bill-transfer"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Transactions</span>
                     <span class="d">View every wallet movement</span>
@@ -778,9 +779,7 @@ a {
 
             {% if u_wallets %}
             <a href="{{ u_wallets }}" class="adm-card">
-                <span class="adm-ico">
-                    <i class="fa-solid fa-wallet"></i>
-                </span>
+                <span class="adm-ico"><i class="fa-solid fa-wallet"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Wallets</span>
                     <span class="d">Manage customer wallet balances</span>
@@ -792,7 +791,6 @@ a {
         </div>
     </section>
 
-
     <!-- PEOPLE AND SALES -->
 
     {% url 'admin:accounts_user_changelist' as u_users %}
@@ -802,7 +800,6 @@ a {
     {% url 'admin:referrals_redeemcode_changelist' as u_redeem %}
 
     <section class="adm-section">
-
         <div class="adm-section-head">
             <h2><i class="fa-solid fa-users"></i> People &amp; Sales</h2>
             <span>Customers and purchases</span>
@@ -812,9 +809,7 @@ a {
 
             {% if u_users %}
             <a href="{{ u_users }}" class="adm-card">
-                <span class="adm-ico">
-                    <i class="fa-solid fa-users"></i>
-                </span>
+                <span class="adm-ico"><i class="fa-solid fa-users"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Users</span>
                     <span class="d">Customer accounts and staff access</span>
@@ -825,9 +820,7 @@ a {
 
             {% if u_orders %}
             <a href="{{ u_orders }}" class="adm-card">
-                <span class="adm-ico teal">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                </span>
+                <span class="adm-ico teal"><i class="fa-solid fa-mobile-screen-button"></i></span>
                 <span class="adm-card-content">
                     <span class="t">SMS Orders</span>
                     <span class="d">Manage number rental orders</span>
@@ -838,9 +831,7 @@ a {
 
             {% if u_boostorders %}
             <a href="{{ u_boostorders }}" class="adm-card">
-                <span class="adm-ico amber">
-                    <i class="fa-solid fa-bolt"></i>
-                </span>
+                <span class="adm-ico amber"><i class="fa-solid fa-bolt"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Boost Orders</span>
                     <span class="d">Manage social boost purchases</span>
@@ -855,9 +846,7 @@ a {
 
             {% if u_logpurchases %}
             <a href="{{ u_logpurchases }}" class="adm-card">
-                <span class="adm-ico green">
-                    <i class="fa-solid fa-receipt"></i>
-                </span>
+                <span class="adm-ico green"><i class="fa-solid fa-receipt"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Log Purchases</span>
                     <span class="d">Manage marketplace log sales</span>
@@ -868,9 +857,7 @@ a {
 
             {% if u_redeem %}
             <a href="{{ u_redeem }}" class="adm-card">
-                <span class="adm-ico red">
-                    <i class="fa-solid fa-ticket"></i>
-                </span>
+                <span class="adm-ico red"><i class="fa-solid fa-ticket"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Redeem Codes</span>
                     <span class="d">Generate and manage redeem codes</span>
@@ -882,13 +869,11 @@ a {
         </div>
     </section>
 
-
     <!-- SETUP -->
 
     {% url 'admin:pricing_pricing_changelist' as u_pricing %}
 
     <section class="adm-section">
-
         <div class="adm-section-head">
             <h2><i class="fa-solid fa-sliders"></i> Setup</h2>
             <span>Platform configuration</span>
@@ -898,9 +883,7 @@ a {
 
             {% if u_pricing %}
             <a href="{{ u_pricing }}" class="adm-card">
-                <span class="adm-ico violet">
-                    <i class="fa-solid fa-tags"></i>
-                </span>
+                <span class="adm-ico violet"><i class="fa-solid fa-tags"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Pricing</span>
                     <span class="d">Manage service rates and configuration</span>
@@ -909,13 +892,8 @@ a {
             </a>
             {% endif %}
 
-            <a
-                href="https://abfverify.com/abf-console/marketplace/logitem/add/"
-                class="adm-card"
-            >
-                <span class="adm-ico green">
-                    <i class="fa-solid fa-plus-circle"></i>
-                </span>
+            <a href="https://abfverify.com/abf-console/marketplace/logitem/add/" class="adm-card">
+                <span class="adm-ico green"><i class="fa-solid fa-plus-circle"></i></span>
                 <span class="adm-card-content">
                     <span class="t">Add Log Item</span>
                     <span class="d">Add a new log to the marketplace</span>
@@ -926,15 +904,13 @@ a {
         </div>
     </section>
 
-
     <p class="adm-foot">
         ABFverify Admin &mdash; Secure Platform Control Center
     </p>
 
 </main>
 
-
-<!-- SUPPORT CHAT FLOAT -->
+<!-- SUPPORT CHAT -->
 
 {% if request.user.is_staff %}
 
