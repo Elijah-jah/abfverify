@@ -7,7 +7,7 @@ from django.conf.urls.static import static
 
 
 urlpatterns = [
-    path('semilore/', admin.site.urls),
+    path('abf-console/', admin.site.urls),
 
     path("", include("website.urls")),
 
