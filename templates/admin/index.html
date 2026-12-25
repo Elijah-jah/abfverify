@@ -1,957 +1,858 @@
 
-{% load static %}
-{% load humanize %}
+{% extends "admin/base_site.html" %}
+{% load static humanize %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% block title %}ABFverify Admin{% endblock %}
 
-<title>ABFverify Admin</title>
-
-<link rel="icon" href="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'images/mylogo1.png' %}{% endif %}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
 :root {
-    --bg: #f4f7fc;
-    --surface: #ffffff;
-    --border: #e5eaf2;
-    --text: #17243b;
-    --muted: #718096;
-    --blue: #1d4ed8;
-    --blue-dark: #123b9b;
-    --blue-light: #eaf1ff;
-    --green: #159957;
-    --amber: #d97706;
-    --red: #dc3545;
-    --radius: 16px;
-    --shadow: 0 4px 18px rgba(20, 50, 100, .045);
+    --abf-blue: #1d4ed8;
+    --abf-blue-dark: #1e40af;
+    --abf-bg: #f4f7fc;
+    --abf-text: #172554;
+    --abf-muted: #64748b;
+    --abf-border: #e5eaf2;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+#content {
+    padding: 0 !important;
 }
 
-html {
-    -webkit-text-size-adjust: 100%;
+#content-main {
+    width: 100%;
 }
 
-body {
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+.abf-dashboard {
+    padding: 24px;
+    color: var(--abf-text);
+    background: var(--abf-bg);
     min-height: 100vh;
-    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-/* TOP BAR */
-
-.adm-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
+.abf-topbar {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 13px clamp(16px, 4vw, 36px);
-    background: linear-gradient(115deg, #103b9b, #1d4ed8 65%, #2878e8);
-    color: #fff;
-    box-shadow: 0 3px 15px rgba(18, 59, 155, .2);
+    justify-content: space-between;
+    gap: 20px;
+    background: #fff;
+    border: 1px solid var(--abf-border);
+    border-radius: 16px;
+    padding: 15px 20px;
+    margin-bottom: 28px;
 }
 
-.adm-brand {
+.abf-brand {
     display: flex;
     align-items: center;
     gap: 12px;
     min-width: 0;
 }
 
-.adm-brand img {
+.abf-logo {
     width: 43px;
     height: 43px;
     object-fit: contain;
-    background: #fff;
-    padding: 4px;
-    border-radius: 11px;
+    border-radius: 10px;
 }
 
-.adm-title {
-    font-size: 1.08rem;
+.abf-brand-name {
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: -.3px;
+    color: var(--abf-blue);
+    margin: 0;
 }
 
-.adm-sub {
-    font-size: .72rem;
-    opacity: .8;
+.abf-brand-subtitle {
+    font-size: 11px;
+    color: var(--abf-muted);
     margin-top: 2px;
 }
 
-.adm-top-actions {
-    margin-left: auto;
+.abf-top-actions {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.adm-btn,
-.adm-bell {
+.abf-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 42px;
+    min-height: 40px;
     padding: 9px 14px;
-    border-radius: 11px;
-    background: rgba(255,255,255,.14);
-    color: #fff;
-    font-size: .82rem;
-    font-weight: 650;
-    border: 0;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.adm-btn:hover,
-.adm-bell:hover {
-    background: rgba(255,255,255,.25);
-    transform: translateY(-1px);
-}
-
-.adm-btn-solid {
+    border-radius: 9px;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid var(--abf-border);
+    color: var(--abf-text) !important;
     background: #fff;
-    color: var(--blue-dark);
+    cursor: pointer;
 }
 
-.adm-btn-solid:hover {
-    background: #edf3ff;
+.abf-action:hover {
+    background: #f1f5ff;
+    border-color: #bfdbfe;
 }
 
-.adm-bell {
+.abf-action.primary {
+    background: var(--abf-blue);
+    color: #fff !important;
+    border-color: var(--abf-blue);
+}
+
+.abf-action.primary:hover {
+    background: var(--abf-blue-dark);
+}
+
+.abf-notification {
     position: relative;
-    width: 42px;
-    padding: 0;
-    font-size: 1rem;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--abf-border);
+    border-radius: 9px;
+    color: var(--abf-text);
+    text-decoration: none !important;
 }
 
-.adm-bell-count {
+.abf-notification:hover {
+    background: #f1f5ff;
+}
+
+.abf-notification-count {
     position: absolute;
-    top: -6px;
-    right: -6px;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
+    top: -7px;
+    right: -7px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50px;
-    background: var(--red);
-    color: white;
-    border: 2px solid white;
-    font-size: .67rem;
+    background: #ef4444;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 10px;
     font-weight: 800;
+    border: 2px solid #fff;
 }
 
-.adm-bell-active {
-    animation: bellGlow 1.8s infinite;
+.abf-welcome {
+    margin-bottom: 25px;
 }
 
-@keyframes bellGlow {
-    50% {
-        box-shadow: 0 0 13px 3px rgba(255,255,255,.4);
-    }
+.abf-welcome h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: #172554;
+    margin: 0 0 7px;
 }
 
-/* MAIN */
-
-.adm-wrap {
-    max-width: 1350px;
-    margin: auto;
-    padding: 30px clamp(15px, 4vw, 35px) 65px;
+.abf-welcome p {
+    color: var(--abf-muted);
+    font-size: 14px;
+    margin: 0;
 }
 
-.adm-hello {
-    margin-bottom: 26px;
-}
-
-.adm-hello h1 {
-    font-size: clamp(1.45rem, 3vw, 1.9rem);
-    font-weight: 850;
-    letter-spacing: -.8px;
-}
-
-.adm-hello p {
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: .9rem;
-}
-
-/* STATISTICS */
-
-.adm-stats {
+.abf-stats {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 15px;
-    margin-bottom: 35px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 30px;
 }
 
-.adm-stat {
+.abf-stat {
+    background: #fff;
+    border: 1px solid var(--abf-border);
+    border-radius: 15px;
+    padding: 20px;
     min-width: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 19px;
-    box-shadow: var(--shadow);
-    transition: .2s ease;
+    transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.adm-stat:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 9px 25px rgba(29, 78, 216, .08);
+.abf-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
 }
 
-.adm-stat .k {
-    display: block;
-    font-size: .72rem;
-    color: var(--muted);
-    font-weight: 750;
-    text-transform: uppercase;
-    letter-spacing: .45px;
+.abf-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
 }
 
-.adm-stat .v {
-    display: block;
-    font-size: 1.65rem;
-    font-weight: 850;
-    margin-top: 9px;
-    letter-spacing: -.6px;
+.abf-stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: #eff6ff;
+    color: var(--abf-blue);
+}
+
+.abf-stat-label {
+    color: var(--abf-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.abf-stat-value {
+    font-size: 27px;
+    font-weight: 800;
+    color: #172554;
+    line-height: 1.2;
     overflow-wrap: anywhere;
 }
 
-.adm-stat .s {
-    display: block;
-    color: var(--muted);
-    font-size: .74rem;
-    margin-top: 6px;
-    line-height: 1.4;
+.abf-stat-note {
+    color: var(--abf-muted);
+    font-size: 11px;
+    margin-top: 7px;
 }
 
-.badge-inline {
-    display: inline-block;
-    margin-left: 5px;
-    padding: 3px 7px;
-    background: #fff4df;
-    color: #b76b00;
-    border-radius: 20px;
-    font-size: .64rem;
-    vertical-align: middle;
-    font-weight: 750;
+.abf-section {
+    margin-bottom: 27px;
 }
 
-/* SECTIONS */
-
-.adm-section {
-    margin-bottom: 34px;
-}
-
-.adm-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-}
-
-.adm-section-head h2 {
+.abf-section-heading {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: .96rem;
+    margin-bottom: 14px;
+}
+
+.abf-section-heading i {
+    color: var(--abf-blue);
+    font-size: 17px;
+}
+
+.abf-section-heading h2 {
+    margin: 0;
+    font-size: 17px;
     font-weight: 800;
-    letter-spacing: -.2px;
+    color: #172554;
 }
 
-.adm-section-head h2 i {
-    color: var(--blue);
-    font-size: .95rem;
-}
-
-.adm-section-head span {
-    font-size: .72rem;
-    color: var(--muted);
-}
-
-.adm-cards {
+.abf-links {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 13px;
 }
 
-.adm-card {
-    min-width: 0;
+.abf-link-card {
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 17px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-
-.adm-card:hover {
-    transform: translateY(-3px);
-    border-color: #a9c5ff;
-    box-shadow: 0 9px 25px rgba(29, 78, 216, .09);
-}
-
-.adm-ico {
-    flex: none;
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: #fff;
+    border: 1px solid var(--abf-border);
     border-radius: 13px;
-    background: var(--blue-light);
-    color: var(--blue);
-    font-size: 1.1rem;
-}
-
-.adm-ico.green {
-    background: #e8f8ef;
-    color: #159957;
-}
-
-.adm-ico.amber {
-    background: #fff4df;
-    color: #d97706;
-}
-
-.adm-ico.violet {
-    background: #f1edff;
-    color: #7950d8;
-}
-
-.adm-ico.teal {
-    background: #e3f8fa;
-    color: #078399;
-}
-
-.adm-ico.red {
-    background: #ffeded;
-    color: #dc3545;
-}
-
-.adm-card-content {
+    padding: 17px;
+    text-decoration: none !important;
+    color: var(--abf-text) !important;
+    transition: .2s ease;
     min-width: 0;
 }
 
-.adm-card .t {
-    display: block;
-    font-size: .89rem;
-    font-weight: 750;
+.abf-link-card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(29, 78, 216, .07);
 }
 
-.adm-card .d {
-    display: block;
-    color: var(--muted);
-    font-size: .74rem;
-    margin-top: 4px;
+.abf-link-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: var(--abf-blue);
+    border-radius: 11px;
+    font-size: 17px;
+}
+
+.abf-link-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.abf-link-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 4px;
+}
+
+.abf-link-description {
+    font-size: 11px;
+    color: var(--abf-muted);
     line-height: 1.4;
 }
 
-.adm-card .n {
-    margin-left: auto;
-    flex: none;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 7px;
-    display: flex;
+.abf-link-arrow {
+    color: #94a3b8;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.abf-pending {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 30px;
-    background: var(--red);
-    color: #fff;
-    font-size: .7rem;
+    margin-left: 5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 10px;
     font-weight: 800;
+    vertical-align: middle;
 }
 
-.adm-arrow {
-    margin-left: auto;
-    color: #a0aec0;
-    font-size: .76rem;
-    flex: none;
-}
-
-/* FOOTER */
-
-.adm-foot {
+.abf-footer {
     text-align: center;
-    color: var(--muted);
-    font-size: .75rem;
-    margin-top: 45px;
+    padding: 22px 10px 10px;
+    color: var(--abf-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--abf-border);
+    margin-top: 35px;
 }
 
-/* SUPPORT CHAT */
-
-.admc-float {
+.abf-support {
     position: fixed;
     right: 24px;
     bottom: 24px;
-    z-index: 9999;
-    width: 55px;
-    height: 55px;
+    z-index: 1000;
+}
+
+.abf-support-button {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--abf-blue);
+    color: #fff !important;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--blue);
-    color: #fff;
+    text-decoration: none !important;
     font-size: 21px;
-    box-shadow: 0 7px 22px rgba(29,78,216,.3);
-    transition: .2s ease;
+    box-shadow: 0 7px 22px rgba(29, 78, 216, .3);
+    position: relative;
 }
 
-.admc-float:hover {
-    transform: translateY(-4px);
-    background: var(--blue-dark);
+.abf-support-button:hover {
+    background: var(--abf-blue-dark);
+    transform: translateY(-2px);
 }
 
-.admc-badge {
+.abf-support-count {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 21px;
-    height: 21px;
-    padding: 0 5px;
+    top: -5px;
+    right: -5px;
+    background: #ef4444;
+    color: #fff;
+    border: 2px solid #fff;
+    min-width: 19px;
+    height: 19px;
+    border-radius: 20px;
+    font-size: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50px;
-    border: 2px solid white;
-    background: var(--red);
-    color: white;
-    font-size: .67rem;
     font-weight: 800;
 }
 
-/* RESPONSIVE */
-
 @media (max-width: 1100px) {
-    .adm-stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 900px) {
-    .adm-cards {
+    .abf-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .adm-stats {
+    .abf-links {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 560px) {
-    .adm-topbar {
-        padding: 11px 14px;
-        gap: 9px;
+@media (max-width: 650px) {
+    .abf-dashboard {
+        padding: 13px;
     }
 
-    .adm-brand img {
-        width: 39px;
-        height: 39px;
+    .abf-topbar {
+        padding: 12px;
+        gap: 8px;
     }
 
-    .adm-title {
-        font-size: .95rem;
+    .abf-brand-name {
+        font-size: 16px;
     }
 
-    .adm-sub {
+    .abf-brand-subtitle {
         display: none;
     }
 
-    .adm-btn {
-        padding: 9px 11px;
+    .abf-logo {
+        width: 37px;
+        height: 37px;
     }
 
-    .adm-btn .lbl {
+    .abf-top-actions {
+        gap: 6px;
+    }
+
+    .abf-action {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .abf-action .action-text {
         display: none;
     }
 
-    .adm-wrap {
-        padding: 23px 14px 55px;
+    .abf-welcome h1 {
+        font-size: 22px;
     }
 
-    .adm-hello {
-        margin-bottom: 22px;
-    }
-
-    .adm-hello p {
-        font-size: .82rem;
-    }
-
-    .adm-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .abf-stats {
         gap: 10px;
-        margin-bottom: 29px;
     }
 
-    .adm-stat {
+    .abf-stat {
         padding: 14px;
     }
 
-    .adm-stat .k {
-        font-size: .65rem;
+    .abf-stat-value {
+        font-size: 22px;
     }
 
-    .adm-stat .v {
-        font-size: 1.35rem;
+    .abf-stat-label {
+        font-size: 11px;
     }
 
-    .adm-cards {
+    .abf-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .abf-links {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 9px;
     }
 
-    .adm-card {
-        padding: 15px;
+    .abf-link-card {
+        padding: 13px;
     }
 
-    .adm-section {
-        margin-bottom: 29px;
-    }
-
-    .adm-section-head span {
-        display: none;
-    }
-
-    .admc-float {
-        right: 17px;
-        bottom: 17px;
-        width: 51px;
-        height: 51px;
+    .abf-support {
+        right: 16px;
+        bottom: 16px;
     }
 }
 </style>
-</head>
+{% endblock %}
 
-<body>
+{% block content %}
+<div class="abf-dashboard">
 
-<header class="adm-topbar">
-
-    <div class="adm-brand">
-        <img
-            src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'images/mylogo1.png' %}{% endif %}"
-            alt="ABFverify"
-        >
-
-        <div>
-            <div class="adm-title">ABFverify Admin</div>
-            <div class="adm-sub">Control Center</div>
-        </div>
-    </div>
-
-    <div class="adm-top-actions">
-
-        {% url 'finance_gift_orders' as u_giftorders %}
-
-        {% if u_giftorders %}
-        <a
-            href="{{ u_giftorders }}"
-            class="adm-bell{% if pending_gift_orders_count %} adm-bell-active{% endif %}"
-            title="Pending gift orders"
-            aria-label="Pending gift orders"
-        >
-            <i class="fa-solid fa-bell"></i>
-
-            {% if pending_gift_orders_count %}
-            <span class="adm-bell-count">{{ pending_gift_orders_count }}</span>
+    <!-- TOP BAR -->
+    <header class="abf-topbar">
+        <div class="abf-brand">
+            {% if site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="ABFverify" class="abf-logo">
+            {% else %}
+                <img src="{% static 'images/mylogo1.png' %}" alt="ABFverify" class="abf-logo">
             {% endif %}
-        </a>
-        {% endif %}
 
-        {% url 'home' as u_home %}
-        {% if u_home %}
-        <a href="{{ u_home }}" class="adm-btn">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            <span class="lbl">View Site</span>
-        </a>
-        {% endif %}
+            <div>
+                <div class="abf-brand-name">ABFverify</div>
+                <div class="abf-brand-subtitle">Administration Console</div>
+            </div>
+        </div>
 
-        {% url 'admin:logout' as u_logout %}
-        {% if u_logout %}
-        <form method="post" action="{{ u_logout }}" style="margin:0">
-            {% csrf_token %}
-            <button type="submit" class="adm-btn adm-btn-solid">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span class="lbl">Logout</span>
-            </button>
-        </form>
-        {% endif %}
+        <div class="abf-top-actions">
 
-    </div>
-</header>
+            <a href="{% url 'finance_gift_orders' %}"
+               class="abf-notification"
+               title="Gift order notifications">
+                <i class="fa-regular fa-bell"></i>
+                {% if pending_gift_orders_count %}
+                    <span class="abf-notification-count">
+                        {{ pending_gift_orders_count }}
+                    </span>
+                {% endif %}
+            </a>
 
-<main class="adm-wrap">
+            <a href="{% url 'home' %}" class="abf-action">
+                <i class="fa-solid fa-globe"></i>
+                <span class="action-text">View Site</span>
+            </a>
 
-    <div class="adm-hello">
+            <form method="post" action="{% url 'admin:logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="abf-action primary">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="action-text">Logout</span>
+                </button>
+            </form>
+
+        </div>
+    </header>
+
+    <!-- WELCOME -->
+    <section class="abf-welcome">
         <h1>Welcome, ABFverify Admin 👋</h1>
-        <p>Manage your platform, monitor activity and keep everything running smoothly.</p>
-    </div>
+        <p>Manage your platform, monitor activity and control your operations.</p>
+    </section>
 
-    <!-- OVERVIEW STATISTICS -->
+    <!-- STATISTICS -->
+    <section class="abf-stats">
 
-    {% if admin_home_stats %}
-    <div class="adm-stats">
-
-        <div class="adm-stat">
-            <span class="k">Registered Users</span>
-            <span class="v">{{ admin_home_stats.users_total|intcomma }}</span>
-            <span class="s">Total registered accounts</span>
+        <div class="abf-stat">
+            <div class="abf-stat-top">
+                <span class="abf-stat-label">Registered Users</span>
+                <div class="abf-stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <div class="abf-stat-value">
+                {{ admin_home_stats.users_total|default:0|intcomma }}
+            </div>
+            <div class="abf-stat-note">Total registered accounts</div>
         </div>
 
-        <div class="adm-stat">
-            <span class="k">Total Transactions</span>
-            <span class="v">{{ admin_home_stats.transactions_total|intcomma }}</span>
-            <span class="s">All wallet transaction records</span>
+        <div class="abf-stat">
+            <div class="abf-stat-top">
+                <span class="abf-stat-label">Total Transactions</span>
+                <div class="abf-stat-icon">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </div>
+            </div>
+            <div class="abf-stat-value">
+                {{ admin_home_stats.transactions_total|default:0|intcomma }}
+            </div>
+            <div class="abf-stat-note">Platform transaction records</div>
         </div>
 
-        <div class="adm-stat">
-            <span class="k">Total Sales</span>
-            <span class="v">{{ admin_home_stats.sales_total|default:0|intcomma }}</span>
-            <span class="s">Completed sales and purchases</span>
-        </div>
-
-        <div class="adm-stat">
-            <span class="k">Gift Orders</span>
-            <span class="v">
-                {{ admin_home_stats.gift_orders_total|intcomma }}
-                {% if admin_home_stats.gift_orders_pending %}
-                <span class="badge-inline">
-                    {{ admin_home_stats.gift_orders_pending }} pending
-                </span>
+        <div class="abf-stat">
+            <div class="abf-stat-top">
+                <span class="abf-stat-label">Gift Orders</span>
+                <div class="abf-stat-icon">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+            </div>
+            <div class="abf-stat-value">
+                {{ gift_orders_total|default:0|intcomma }}
+            </div>
+            <div class="abf-stat-note">
+                Total gift orders
+                {% if pending_gift_orders_count %}
+                    <span class="abf-pending">
+                        {{ pending_gift_orders_count }} pending
+                    </span>
                 {% endif %}
-            </span>
-            <span class="s">All gift orders</span>
+            </div>
         </div>
 
-        <div class="adm-stat">
-            <span class="k">Boost Orders</span>
-            <span class="v">
-                {{ admin_home_stats.boost_orders_total|intcomma }}
-                {% if admin_home_stats.boost_orders_pending %}
-                <span class="badge-inline">
-                    {{ admin_home_stats.boost_orders_pending }} pending
-                </span>
+        <div class="abf-stat">
+            <div class="abf-stat-top">
+                <span class="abf-stat-label">Boost Orders</span>
+                <div class="abf-stat-icon">
+                    <i class="fa-solid fa-rocket"></i>
+                </div>
+            </div>
+            <div class="abf-stat-value">
+                {{ boost_orders_total|default:0|intcomma }}
+            </div>
+            <div class="abf-stat-note">
+                Total boost orders
+                {% if pending_boost_orders_count %}
+                    <span class="abf-pending">
+                        {{ pending_boost_orders_count }} pending
+                    </span>
                 {% endif %}
-            </span>
-            <span class="s">All boost orders</span>
+            </div>
         </div>
 
-    </div>
-    {% endif %}
+    </section>
 
     <!-- GIFT ORDERS -->
-
-    {% url 'finance_gift_orders' as u_f_giftorders %}
-    {% url 'admin:gifts_giftorder_changelist' as u_gorders %}
-    {% url 'admin:gifts_giftcategory_changelist' as u_gcats %}
-
-    <section class="adm-section">
-        <div class="adm-section-head">
-            <h2><i class="fa-solid fa-gift"></i> Gift Orders</h2>
-            <span>Gift management</span>
+    <section class="abf-section">
+        <div class="abf-section-heading">
+            <i class="fa-solid fa-gift"></i>
+            <h2>Gift Orders</h2>
         </div>
 
-        <div class="adm-cards">
+        <div class="abf-links">
 
-            {% if u_f_giftorders %}
-            <a href="{{ u_f_giftorders }}" class="adm-card">
-                <span class="adm-ico red"><i class="fa-solid fa-box-open"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Process Gift Orders</span>
-                    <span class="d">Track, process and complete customer orders</span>
-                </span>
-                {% if pending_gift_orders_count %}
-                <span class="n">{{ pending_gift_orders_count }}</span>
-                {% else %}
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
-                {% endif %}
+            <a href="{% url 'finance_gift_orders' %}" class="abf-link-card">
+                <div class="abf-link-icon">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">
+                        Process Gift Orders
+                        {% if pending_gift_orders_count %}
+                            <span class="abf-pending">{{ pending_gift_orders_count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="abf-link-description">Review and process customer gift orders.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_gorders %}
-            <a href="{{ u_gorders }}" class="adm-card">
-                <span class="adm-ico amber"><i class="fa-solid fa-list-check"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">All Gift Orders</span>
-                    <span class="d">View and manage all gift order records</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:gifts_giftorder_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">All Gift Orders</div>
+                    <div class="abf-link-description">View and manage all gift order records.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_gcats %}
-            <a href="{{ u_gcats }}" class="adm-card">
-                <span class="adm-ico teal"><i class="fa-solid fa-layer-group"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Gift Categories</span>
-                    <span class="d">Manage flowers, frames, cakes and more</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:gifts_giftcategory_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Gift Categories</div>
+                    <div class="abf-link-description">Manage available gift categories.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
         </div>
     </section>
 
-    <!-- MONEY AND FINANCE -->
-
-    {% url 'finance_dashboard' as u_f_dash %}
-    {% url 'finance_analytics' as u_f_analytics %}
-    {% url 'finance_inventory' as u_f_inventory %}
-    {% url 'admin:wallet_transaction_changelist' as u_txns %}
-    {% url 'admin:wallet_wallet_changelist' as u_wallets %}
-
-    <section class="adm-section">
-        <div class="adm-section-head">
-            <h2><i class="fa-solid fa-chart-line"></i> Money &amp; Finance</h2>
-            <span>Financial management</span>
+    <!-- MONEY & FINANCE -->
+    <section class="abf-section">
+        <div class="abf-section-heading">
+            <i class="fa-solid fa-wallet"></i>
+            <h2>Money &amp; Finance</h2>
         </div>
 
-        <div class="adm-cards">
+        <div class="abf-links">
 
-            {% if u_f_dash %}
-            <a href="{{ u_f_dash }}" class="adm-card">
-                <span class="adm-ico"><i class="fa-solid fa-chart-pie"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Finance Dashboard</span>
-                    <span class="d">Revenue, profit and payment channels</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'finance_dashboard' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Finance Dashboard</div>
+                    <div class="abf-link-description">Monitor financial activity and records.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_f_analytics %}
-            <a href="{{ u_f_analytics }}" class="adm-card">
-                <span class="adm-ico teal"><i class="fa-solid fa-chart-column"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Analytics</span>
-                    <span class="d">Sales charts and performance reports</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'finance_analytics' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Analytics</div>
+                    <div class="abf-link-description">Review sales and platform analytics.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_f_inventory %}
-            <a href="{{ u_f_inventory }}" class="adm-card">
-                <span class="adm-ico amber"><i class="fa-solid fa-boxes-stacked"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Inventory</span>
-                    <span class="d">Stock, batches and restocking</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'finance_inventory' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Inventory</div>
+                    <div class="abf-link-description">Track stock and inventory records.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_txns %}
-            <a href="{{ u_txns }}" class="adm-card">
-                <span class="adm-ico green"><i class="fa-solid fa-money-bill-transfer"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Transactions</span>
-                    <span class="d">View every wallet movement</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:wallet_transaction_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Transactions</div>
+                    <div class="abf-link-description">View customer wallet transactions.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_wallets %}
-            <a href="{{ u_wallets }}" class="adm-card">
-                <span class="adm-ico"><i class="fa-solid fa-wallet"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Wallets</span>
-                    <span class="d">Manage customer wallet balances</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:wallet_wallet_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Wallets</div>
+                    <div class="abf-link-description">Manage customer wallet records.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
         </div>
     </section>
 
-    <!-- PEOPLE AND SALES -->
-
-    {% url 'admin:accounts_user_changelist' as u_users %}
-    {% url 'admin:orders_order_changelist' as u_orders %}
-    {% url 'admin:boost_boostorder_changelist' as u_boostorders %}
-    {% url 'admin:marketplace_logpurchase_changelist' as u_logpurchases %}
-    {% url 'admin:referrals_redeemcode_changelist' as u_redeem %}
-
-    <section class="adm-section">
-        <div class="adm-section-head">
-            <h2><i class="fa-solid fa-users"></i> People &amp; Sales</h2>
-            <span>Customers and purchases</span>
+    <!-- PEOPLE & SALES -->
+    <section class="abf-section">
+        <div class="abf-section-heading">
+            <i class="fa-solid fa-users"></i>
+            <h2>People &amp; Sales</h2>
         </div>
 
-        <div class="adm-cards">
+        <div class="abf-links">
 
-            {% if u_users %}
-            <a href="{{ u_users }}" class="adm-card">
-                <span class="adm-ico"><i class="fa-solid fa-users"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Users</span>
-                    <span class="d">Customer accounts and staff access</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:accounts_user_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-user-group"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Users</div>
+                    <div class="abf-link-description">View and manage registered users.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_orders %}
-            <a href="{{ u_orders }}" class="adm-card">
-                <span class="adm-ico teal"><i class="fa-solid fa-mobile-screen-button"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">SMS Orders</span>
-                    <span class="d">Manage number rental orders</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:orders_order_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">SMS Orders</div>
+                    <div class="abf-link-description">Manage virtual number orders.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_boostorders %}
-            <a href="{{ u_boostorders }}" class="adm-card">
-                <span class="adm-ico amber"><i class="fa-solid fa-bolt"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Boost Orders</span>
-                    <span class="d">Manage social boost purchases</span>
-                </span>
-                {% if admin_home_stats.boost_orders_pending %}
-                <span class="n">{{ admin_home_stats.boost_orders_pending }}</span>
-                {% else %}
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
-                {% endif %}
+            <a href="{% url 'admin:boost_boostorder_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-rocket"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">
+                        Boost Orders
+                        {% if pending_boost_orders_count %}
+                            <span class="abf-pending">{{ pending_boost_orders_count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="abf-link-description">View and manage boost orders.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_logpurchases %}
-            <a href="{{ u_logpurchases }}" class="adm-card">
-                <span class="adm-ico green"><i class="fa-solid fa-receipt"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Log Purchases</span>
-                    <span class="d">Manage marketplace log sales</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:marketplace_logpurchase_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-receipt"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Log Purchases</div>
+                    <div class="abf-link-description">View customer log purchase records.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            {% if u_redeem %}
-            <a href="{{ u_redeem }}" class="adm-card">
-                <span class="adm-ico red"><i class="fa-solid fa-ticket"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Redeem Codes</span>
-                    <span class="d">Generate and manage redeem codes</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:referrals_redeemcode_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-ticket"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Redeem Codes</div>
+                    <div class="abf-link-description">Create and manage redeem codes.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
         </div>
     </section>
 
     <!-- SETUP -->
-
-    {% url 'admin:pricing_pricing_changelist' as u_pricing %}
-
-    <section class="adm-section">
-        <div class="adm-section-head">
-            <h2><i class="fa-solid fa-sliders"></i> Setup</h2>
-            <span>Platform configuration</span>
+    <section class="abf-section">
+        <div class="abf-section-heading">
+            <i class="fa-solid fa-sliders"></i>
+            <h2>Setup</h2>
         </div>
 
-        <div class="adm-cards">
+        <div class="abf-links">
 
-            {% if u_pricing %}
-            <a href="{{ u_pricing }}" class="adm-card">
-                <span class="adm-ico violet"><i class="fa-solid fa-tags"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Pricing</span>
-                    <span class="d">Manage service rates and configuration</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="{% url 'admin:pricing_pricing_changelist' %}" class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-tags"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Pricing</div>
+                    <div class="abf-link-description">Manage service pricing and availability.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
-            {% endif %}
 
-            <a href="https://abfverify.com/abf-console/marketplace/logitem/add/" class="adm-card">
-                <span class="adm-ico green"><i class="fa-solid fa-plus-circle"></i></span>
-                <span class="adm-card-content">
-                    <span class="t">Add Log Item</span>
-                    <span class="d">Add a new log to the marketplace</span>
-                </span>
-                <i class="fa-solid fa-chevron-right adm-arrow"></i>
+            <a href="https://abfverify.com/abf-console/marketplace/logitem/add/"
+               class="abf-link-card">
+                <div class="abf-link-icon"><i class="fa-solid fa-plus-circle"></i></div>
+                <div class="abf-link-content">
+                    <div class="abf-link-title">Add Log Item</div>
+                    <div class="abf-link-description">Add a new log item to the marketplace.</div>
+                </div>
+                <i class="fa-solid fa-chevron-right abf-link-arrow"></i>
             </a>
 
         </div>
     </section>
 
-    <p class="adm-foot">
-        ABFverify Admin &mdash; Secure Platform Control Center
-    </p>
+    <!-- FOOTER -->
+    <footer class="abf-footer">
+        ABFverify Admin — Secure Platform Control Center
+    </footer>
 
-</main>
+    <!-- STAFF SUPPORT CHAT -->
+    {% if request.user.is_staff %}
+    <div class="abf-support">
+        <a href="{% url 'admin_support_chats' %}"
+           class="abf-support-button"
+           title="Staff Support Chats">
+            <i class="fa-solid fa-headset"></i>
+            <span class="abf-support-count"
+                  id="abfSupportBadge"
+                  style="display:none;">0</span>
+        </a>
+    </div>
+    {% endif %}
 
-<!-- SUPPORT CHAT -->
+</div>
 
 {% if request.user.is_staff %}
-
-<a
-    href="{% url 'admin_support_chats' %}"
-    class="admc-float"
-    title="Support messages"
-    aria-label="Support inbox"
->
-    <i class="fa-solid fa-comments"></i>
-    <span class="admc-badge" id="admcBadge" style="display:none">0</span>
-</a>
-
 <script>
 (function () {
-    var badge = document.getElementById('admcBadge');
-
+    const badge = document.getElementById("abfSupportBadge");
     if (!badge) return;
 
-    function poll() {
-        fetch("{% url 'admin_support_badge' %}")
-            .then(function (response) {
-                return response.json();
-            })
-            .then(function (data) {
-                if (data.count > 0) {
-                    badge.style.display = 'flex';
-                    badge.textContent = data.count;
-                } else {
-                    badge.style.display = 'none';
-                }
-            })
-            .catch(function () {});
+    const badgeUrl = "{% url 'admin_support_badge' %}";
+
+    async function updateSupportBadge() {
+        try {
+            const response = await fetch(badgeUrl, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const count = Number(
+                data.count ?? data.unread_count ?? data.total ?? 0
+            );
+
+            if (count > 0) {
+                badge.textContent = count > 99 ? "99+" : count;
+                badge.style.display = "flex";
+            } else {
+                badge.style.display = "none";
+            }
+        } catch (error) {
+            console.error("Support badge update failed:", error);
+        }
     }
 
-    poll();
-    setInterval(poll, 30000);
+    updateSupportBadge();
+    setInterval(updateSupportBadge, 30000);
 })();
 </script>
-
 {% endif %}
 
-</body>
-</html>
+{% endblock %}
