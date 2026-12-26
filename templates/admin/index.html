@@ -199,39 +199,41 @@ a { text-decoration: none; color: inherit; touch-action: manipulation; }
 
 .adm-stats {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 28px;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .adm-stat {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
+    border-radius: 14px;
+    padding: 13px 15px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
 }
 
 .adm-stat .k {
-    font-size: .74rem;
+    font-size: .68rem;
     font-weight: 700;
-    letter-spacing: .4px;
+    letter-spacing: .45px;
     text-transform: uppercase;
     color: var(--muted);
 }
 
 .adm-stat .v {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
+    line-height: 1.25;
     font-weight: 800;
+    color: var(--text);
     overflow-wrap: anywhere;
 }
 
 .adm-stat .s {
-    font-size: .76rem;
+    font-size: .72rem;
     color: var(--muted);
 }
 
@@ -383,11 +385,34 @@ a { text-decoration: none; color: inherit; touch-action: manipulation; }
     border: 2px solid #ffffff;
 }
 
+/* ---------- RESPONSIVE ---------- */
+
 @media (max-width: 560px) {
     .adm-brand .adm-sub { display: none; }
     .adm-btn span.lbl { display: none; }
     .adm-btn { padding: 9px 11px; }
-    .adm-stats { grid-template-columns: repeat(2, 1fr); }
+
+    .adm-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .adm-stat {
+        padding: 12px 11px;
+    }
+
+    .adm-stat .k {
+        font-size: .62rem;
+    }
+
+    .adm-stat .v {
+        font-size: 1.35rem;
+    }
+
+    .adm-stat .s {
+        font-size: .67rem;
+    }
+
     .adm-cards { grid-template-columns: 1fr; }
 
     .admc-float {
@@ -452,27 +477,27 @@ a { text-decoration: none; color: inherit; touch-action: manipulation; }
     <div class="adm-stats">
 
         <div class="adm-stat">
-            <span class="k">Total Registered Users</span>
+            <span class="k">Users</span>
             <span class="v">{{ admin_home_stats.users_total|intcomma }}</span>
-            <span class="s">All registered accounts</span>
+            <span class="s">Total registered users</span>
         </div>
 
         <div class="adm-stat">
-            <span class="k">Total PocketFi Wallets</span>
+            <span class="k">PocketFi Wallets</span>
             <span class="v">{{ admin_home_stats.pocketfi_wallets_total|intcomma }}</span>
-            <span class="s">Registered PocketFi accounts</span>
+            <span class="s">Total registered PocketFi wallets</span>
         </div>
 
         <div class="adm-stat">
-            <span class="k">Total Crypto Wallets</span>
+            <span class="k">Crypto Wallets</span>
             <span class="v">{{ admin_home_stats.crypto_wallets_total|intcomma }}</span>
-            <span class="s">Registered crypto addresses</span>
+            <span class="s">Total registered crypto wallets</span>
         </div>
 
         <div class="adm-stat">
             <span class="k">Transactions</span>
             <span class="v">{{ admin_home_stats.transactions_total|intcomma }}</span>
-            <span class="s">All wallet transactions</span>
+            <span class="s">Total wallet transactions</span>
         </div>
 
     </div>
