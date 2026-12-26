@@ -228,6 +228,11 @@ a { text-decoration: none; color: inherit; touch-action: manipulation; }
             <span class="s">registered accounts</span>
         </div>
         <div class="adm-stat">
+            <span class="k">Registered Wallets</span>
+            <span class="v">{{ admin_home_stats.wallets_total|intcomma }}</span>
+            <span class="s">wallets created by users</span>
+        </div>
+        <div class="adm-stat">
             <span class="k">Gift Orders</span>
             <span class="v">{{ admin_home_stats.gift_orders_total|intcomma }}{% if admin_home_stats.gift_orders_pending %}<span class="badge-inline">{{ admin_home_stats.gift_orders_pending }} pending</span>{% endif %}</span>
             <span class="s">all gift orders</span>
@@ -236,11 +241,6 @@ a { text-decoration: none; color: inherit; touch-action: manipulation; }
             <span class="k">Boost Orders</span>
             <span class="v">{{ admin_home_stats.boost_orders_total|intcomma }}{% if admin_home_stats.boost_orders_pending %}<span class="badge-inline">{{ admin_home_stats.boost_orders_pending }} pending</span>{% endif %}</span>
             <span class="s">all boost orders</span>
-        </div>
-        <div class="adm-stat">
-            <span class="k">Registered Wallets</span>
-            <span class="v">{{ admin_home_stats.wallets_total|intcomma }}</span>
-            <span class="s">wallets created by users</span>
         </div>
         <div class="adm-stat">
             <span class="k">Transactions</span>
